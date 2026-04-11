@@ -42,6 +42,7 @@ async function dashboard(req, res, next) {
       totalReservasHoje,
       reservasPendentes,
       totalMenuHoje,
+      menuUrl: `${process.env.APP_URL || 'http://localhost:3000'}/menu`,
     });
   } catch (error) {
     next(error);
@@ -387,7 +388,7 @@ async function criarUtilizador(req, res, next) {
     }
 
     // Gerar palavra-passe temporária
-    const passwordTemp = crypto.randomBytes(6).toString('hex');
+    const passwordTemp = crypto.randomBytes(12).toString('hex');
     const password_hash = await bcrypt.hash(passwordTemp, SALT_ROUNDS);
 
     await prisma.user.create({

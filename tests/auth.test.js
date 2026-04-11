@@ -32,6 +32,11 @@ const app = require('../app');
 const prisma = require('../config/database');
 const bcrypt = require('bcrypt');
 
+function extractCsrfToken(html) {
+  const match = html.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : null;
+}
+
 describe('Rotas de Autenticação', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -47,10 +52,14 @@ describe('Rotas de Autenticação', () => {
 
   describe('POST /auth/login', () => {
     it('deve retornar erro de validação com campos vazios', async () => {
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/auth/login');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/auth/login')
         .type('form')
-        .send({});
+        .send({ _csrf: csrfToken });
 
       expect(res.status).toBe(400);
     });
@@ -58,10 +67,14 @@ describe('Rotas de Autenticação', () => {
     it('deve retornar erro com credenciais inválidas', async () => {
       prisma.user.findUnique.mockResolvedValue(null);
 
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/auth/login');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/auth/login')
         .type('form')
-        .send({ email: 'test@test.com', password: 'wrong' });
+        .send({ _csrf: csrfToken, email: 'test@test.com', password: 'wrong' });
 
       expect(res.status).toBe(401);
       expect(res.text).toContain('incorretos');
@@ -77,10 +90,14 @@ describe('Rotas de Autenticação', () => {
       });
       bcrypt.compare.mockResolvedValue(false);
 
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/auth/login');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/auth/login')
         .type('form')
-        .send({ email: 'admin@test.com', password: 'wrong' });
+        .send({ _csrf: csrfToken, email: 'admin@test.com', password: 'wrong' });
 
       expect(res.status).toBe(401);
     });
@@ -95,10 +112,14 @@ describe('Rotas de Autenticação', () => {
       });
       bcrypt.compare.mockResolvedValue(true);
 
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/auth/login');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/auth/login')
         .type('form')
-        .send({ email: 'admin@test.com', password: 'correct' });
+        .send({ _csrf: csrfToken, email: 'admin@test.com', password: 'correct' });
 
       expect(res.status).toBe(302);
       expect(res.headers.location).toBe('/admin');
@@ -114,10 +135,14 @@ describe('Rotas de Autenticação', () => {
       });
       bcrypt.compare.mockResolvedValue(true);
 
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/auth/login');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/auth/login')
         .type('form')
-        .send({ email: 'func@test.com', password: 'correct' });
+        .send({ _csrf: csrfToken, email: 'func@test.com', password: 'correct' });
 
       expect(res.status).toBe(302);
       expect(res.headers.location).toBe('/staff');
@@ -133,10 +158,14 @@ describe('Rotas de Autenticação', () => {
       });
       bcrypt.compare.mockResolvedValue(true);
 
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/auth/login');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/auth/login')
         .type('form')
-        .send({ email: 'cli@test.com', password: 'correct' });
+        .send({ _csrf: csrfToken, email: 'cli@test.com', password: 'correct' });
 
       expect(res.status).toBe(302);
       expect(res.headers.location).toBe('/');

@@ -16,6 +16,7 @@
   <form action="<%= prato ? '/admin/menu/' + prato.id + '?_method=PUT' : '/admin/menu' %>"
         method="POST" enctype="multipart/form-data"
         class="bg-white rounded-xl shadow-md p-6 space-y-5">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <% if (prato) { %>
       <input type="hidden" name="_method" value="PUT">
     <% } %>

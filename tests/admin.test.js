@@ -39,11 +39,21 @@ jest.mock('bcrypt', () => ({
 const app = require('../app');
 const prisma = require('../config/database');
 
+function extractCsrfToken(html) {
+  const match = html.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : null;
+}
+
 /**
  * Helper para criar agente autenticado com sessão de admin.
+ * Faz GET para obter CSRF token, depois POST para login.
  */
-function authenticatedAgent(role = 'admin') {
+async function authenticatedAgent(role = 'admin') {
   const agent = request.agent(app);
+
+  // GET login page to establish session and get CSRF token
+  const getRes = await agent.get('/auth/login');
+  const csrfToken = extractCsrfToken(getRes.text);
 
   // Simular login
   prisma.user.findUnique.mockResolvedValueOnce({
@@ -54,11 +64,20 @@ function authenticatedAgent(role = 'admin') {
     role: role,
   });
 
-  return agent
+  await agent
     .post('/auth/login')
     .type('form')
-    .send({ email: 'admin@test.com', password: 'correct' })
-    .then(() => agent);
+    .send({ _csrf: csrfToken, email: 'admin@test.com', password: 'correct' });
+
+  return agent;
+}
+
+/**
+ * Helper to get a CSRF token from an authenticated agent.
+ */
+async function getCsrfToken(agent) {
+  const res = await agent.get('/admin/menu/new');
+  return extractCsrfToken(res.text);
 }
 
 describe('Rotas de Administração', () => {
@@ -134,10 +153,12 @@ describe('Rotas de Administração', () => {
       prisma.dailyMenu.create.mockResolvedValue({ id: 1 });
 
       const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .post('/admin/menu')
         .type('form')
         .send({
+          _csrf: csrfToken,
           nome_prato: 'Sopa teste',
           descricao: 'Descrição teste',
           categoria: 'Sopa',
@@ -151,10 +172,12 @@ describe('Rotas de Administração', () => {
 
     it('deve retornar erro ao criar prato sem nome', async () => {
       const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .post('/admin/menu')
         .type('form')
         .send({
+          _csrf: csrfToken,
           descricao: 'Descrição',
           categoria: 'Sopa',
           data_disponivel: '2026-12-25',
@@ -167,7 +190,10 @@ describe('Rotas de Administração', () => {
       prisma.dailyMenu.delete.mockResolvedValue({ id: 1 });
 
       const agent = await authenticatedAgent();
-      const res = await agent.delete('/admin/menu/1');
+      const csrfToken = await getCsrfToken(agent);
+      const res = await agent
+        .delete('/admin/menu/1')
+        .set('x-csrf-token', csrfToken);
       expect(res.status).toBe(302);
     });
 
@@ -176,8 +202,10 @@ describe('Rotas de Administração', () => {
       prisma.dailyMenu.update.mockResolvedValue({ id: 1, ativo: false });
 
       const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
-        .patch('/admin/menu/1/toggle');
+        .patch('/admin/menu/1/toggle')
+        .set('x-csrf-token', csrfToken);
       expect(res.status).toBe(302);
     });
   });
@@ -196,20 +224,22 @@ describe('Rotas de Administração', () => {
       prisma.reservation.update.mockResolvedValue({ id: 1, status: 'confirmada' });
 
       const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .patch('/admin/reservations/1/status')
         .type('form')
-        .send({ status: 'confirmada' });
+        .send({ _csrf: csrfToken, status: 'confirmada' });
 
       expect(res.status).toBe(302);
     });
 
     it('deve rejeitar estado inválido', async () => {
       const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .patch('/admin/reservations/1/status')
         .type('form')
-        .send({ status: 'invalido' });
+        .send({ _csrf: csrfToken, status: 'invalido' });
 
       expect(res.status).toBe(302);
     });
@@ -229,12 +259,14 @@ describe('Rotas de Administração', () => {
       prisma.user.create.mockResolvedValue({ id: 2 });
 
       const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
       // Mock depois do login para não consumir durante a autenticação
       prisma.user.findUnique.mockResolvedValueOnce(null); // email não existe
       const res = await agent
         .post('/admin/users')
         .type('form')
         .send({
+          _csrf: csrfToken,
           nome: 'Novo Func',
           email: 'func@test.com',
           role: 'funcionario',
@@ -248,10 +280,12 @@ describe('Rotas de Administração', () => {
       prisma.user.findMany.mockResolvedValue([]);
 
       const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .post('/admin/users')
         .type('form')
         .send({
+          _csrf: csrfToken,
           email: 'func@test.com',
           role: 'funcionario',
         });
@@ -263,7 +297,10 @@ describe('Rotas de Administração', () => {
       prisma.user.delete.mockResolvedValue({ id: 2 });
 
       const agent = await authenticatedAgent();
-      const res = await agent.delete('/admin/users/2');
+      const csrfToken = await getCsrfToken(agent);
+      const res = await agent
+        .delete('/admin/users/2')
+        .set('x-csrf-token', csrfToken);
       expect(res.status).toBe(302);
     });
   });

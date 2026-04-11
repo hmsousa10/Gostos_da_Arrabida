@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const methodOverride = require('method-override');
 const path = require('path');
+const crypto = require('crypto');
 
 const publicRoutes = require('./routes/publicRoutes');
 const authRoutes = require('./routes/authRoutes');
@@ -51,7 +52,7 @@ app.use(session({
   },
 }));
 
-// Middleware para flash messages e variáveis de sessão nos templates
+// Middleware para flash messages, variáveis de sessão e CSRF token nos templates
 app.use((req, res, next) => {
   res.locals.flash = req.session.flash || null;
   delete req.session.flash;
@@ -60,6 +61,27 @@ app.use((req, res, next) => {
     role: req.session.userRole,
     nome: req.session.userName,
   } : null;
+
+  // Gerar CSRF token e disponibilizar nos templates
+  if (!req.session.csrfToken) {
+    req.session.csrfToken = crypto.randomBytes(32).toString('hex');
+  }
+  res.locals.csrfToken = req.session.csrfToken;
+
+  next();
+});
+
+// Middleware de validação CSRF para pedidos POST/PUT/PATCH/DELETE
+app.use((req, res, next) => {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    const token = req.body._csrf || req.headers['x-csrf-token'];
+    if (!token || token !== req.session.csrfToken) {
+      return res.status(403).render('public/error', {
+        title: 'Erro de Segurança',
+        message: 'Token CSRF inválido. Por favor, tente novamente.',
+      });
+    }
+  }
   next();
 });
 

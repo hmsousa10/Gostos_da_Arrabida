@@ -40,6 +40,7 @@
               <td class="px-4 py-3"><%= item.preco ? parseFloat(item.preco).toFixed(2) + ' €' : '—' %></td>
               <td class="px-4 py-3 text-center">
                 <form action="/admin/menu/<%= item.id %>/toggle?_method=PATCH" method="POST" class="inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <input type="hidden" name="_method" value="PATCH">
                   <button type="submit" class="text-lg" title="<%= item.ativo ? 'Desativar' : 'Ativar' %>">
                     <%= item.ativo ? '✅' : '❌' %>
@@ -50,6 +51,7 @@
                 <a href="/admin/menu/<%= item.id %>/edit" class="text-brand-600 hover:underline text-sm">Editar</a>
                 <form action="/admin/menu/<%= item.id %>?_method=DELETE" method="POST" class="inline"
                   onsubmit="return confirm('Tem a certeza que deseja eliminar este prato?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <input type="hidden" name="_method" value="DELETE">
                   <button type="submit" class="text-red-600 hover:underline text-sm">Eliminar</button>
                 </form>

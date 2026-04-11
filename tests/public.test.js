@@ -24,6 +24,11 @@ jest.mock('../config/email', () => ({
 const app = require('../app');
 const prisma = require('../config/database');
 
+function extractCsrfToken(html) {
+  const match = html.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : null;
+}
+
 describe('Rotas Públicas', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -112,10 +117,14 @@ describe('Rotas Públicas', () => {
 
   describe('POST /reservar', () => {
     it('deve retornar erro de validação com campos em falta', async () => {
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/reservar');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/reservar')
         .type('form')
-        .send({});
+        .send({ _csrf: csrfToken });
 
       expect(res.status).toBe(400);
       expect(res.text).toContain('obrigat');
@@ -131,10 +140,15 @@ describe('Rotas Públicas', () => {
         status: 'pendente',
       });
 
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/reservar');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/reservar')
         .type('form')
         .send({
+          _csrf: csrfToken,
           nome: 'Teste',
           email: 'teste@test.com',
           tipo: 'mesa',
@@ -148,10 +162,15 @@ describe('Rotas Públicas', () => {
     });
 
     it('deve retornar erro com email inválido', async () => {
-      const res = await request(app)
+      const agent = request.agent(app);
+      const getRes = await agent.get('/reservar');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
         .post('/reservar')
         .type('form')
         .send({
+          _csrf: csrfToken,
           nome: 'Teste',
           email: 'email-invalido',
           tipo: 'mesa',

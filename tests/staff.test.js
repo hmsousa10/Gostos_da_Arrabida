@@ -32,11 +32,20 @@ jest.mock('bcrypt', () => ({
 const app = require('../app');
 const prisma = require('../config/database');
 
+function extractCsrfToken(html) {
+  const match = html.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : null;
+}
+
 /**
  * Helper para criar agente autenticado.
+ * Faz GET para obter CSRF token, depois POST para login.
  */
-function authenticatedAgent(role = 'funcionario') {
+async function authenticatedAgent(role = 'funcionario') {
   const agent = request.agent(app);
+
+  const getRes = await agent.get('/auth/login');
+  const csrfToken = extractCsrfToken(getRes.text);
 
   prisma.user.findUnique.mockResolvedValueOnce({
     id: 1,
@@ -46,11 +55,21 @@ function authenticatedAgent(role = 'funcionario') {
     role: role,
   });
 
-  return agent
+  await agent
     .post('/auth/login')
     .type('form')
-    .send({ email: 'staff@test.com', password: 'correct' })
-    .then(() => agent);
+    .send({ _csrf: csrfToken, email: 'staff@test.com', password: 'correct' });
+
+  return agent;
+}
+
+/**
+ * Helper to get a CSRF token from an authenticated agent.
+ * Uses /reservar which always renders a form with _csrf.
+ */
+async function getCsrfToken(agent) {
+  const res = await agent.get('/reservar');
+  return extractCsrfToken(res.text);
 }
 
 describe('Rotas de Staff', () => {
@@ -90,12 +109,14 @@ describe('Rotas de Staff', () => {
   describe('Atualizar estado da reserva', () => {
     it('funcionário deve poder confirmar reserva', async () => {
       prisma.reservation.update.mockResolvedValue({ id: 1, status: 'confirmada' });
+      prisma.reservation.findMany.mockResolvedValue([]);
 
       const agent = await authenticatedAgent('funcionario');
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .patch('/staff/reservations/1/status')
         .type('form')
-        .send({ status: 'confirmada' });
+        .send({ _csrf: csrfToken, status: 'confirmada' });
 
       expect(res.status).toBe(302);
       expect(res.headers.location).toBe('/staff');
@@ -103,22 +124,27 @@ describe('Rotas de Staff', () => {
 
     it('funcionário deve poder concluir reserva', async () => {
       prisma.reservation.update.mockResolvedValue({ id: 1, status: 'concluida' });
+      prisma.reservation.findMany.mockResolvedValue([]);
 
       const agent = await authenticatedAgent('funcionario');
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .patch('/staff/reservations/1/status')
         .type('form')
-        .send({ status: 'concluida' });
+        .send({ _csrf: csrfToken, status: 'concluida' });
 
       expect(res.status).toBe(302);
     });
 
     it('funcionário NÃO deve poder cancelar reserva', async () => {
+      prisma.reservation.findMany.mockResolvedValue([]);
+
       const agent = await authenticatedAgent('funcionario');
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .patch('/staff/reservations/1/status')
         .type('form')
-        .send({ status: 'cancelada' });
+        .send({ _csrf: csrfToken, status: 'cancelada' });
 
       expect(res.status).toBe(302);
       // Não deve chamar update do Prisma
@@ -127,12 +153,14 @@ describe('Rotas de Staff', () => {
 
     it('admin pode alterar qualquer estado no staff', async () => {
       prisma.reservation.update.mockResolvedValue({ id: 1, status: 'cancelada' });
+      prisma.reservation.findMany.mockResolvedValue([]);
 
       const agent = await authenticatedAgent('admin');
+      const csrfToken = await getCsrfToken(agent);
       const res = await agent
         .patch('/staff/reservations/1/status')
         .type('form')
-        .send({ status: 'cancelada' });
+        .send({ _csrf: csrfToken, status: 'cancelada' });
 
       expect(res.status).toBe(302);
       expect(prisma.reservation.update).toHaveBeenCalled();
@@ -142,6 +170,9 @@ describe('Rotas de Staff', () => {
   describe('Controlo de acesso baseado em papel', () => {
     it('cliente não deve aceder ao painel staff', async () => {
       const agent = request.agent(app);
+
+      const getRes = await agent.get('/auth/login');
+      const csrfToken = extractCsrfToken(getRes.text);
 
       prisma.user.findUnique.mockResolvedValueOnce({
         id: 3,
@@ -154,7 +185,7 @@ describe('Rotas de Staff', () => {
       await agent
         .post('/auth/login')
         .type('form')
-        .send({ email: 'cli@test.com', password: 'correct' });
+        .send({ _csrf: csrfToken, email: 'cli@test.com', password: 'correct' });
 
       const res = await agent.get('/staff');
       expect(res.status).toBe(302);
