@@ -1,0 +1,65 @@
+const express = require('express');
+const router = express.Router();
+const { body } = require('express-validator');
+const adminController = require('../controllers/adminController');
+const { isAdmin } = require('../middlewares/authMiddleware');
+const upload = require('../middlewares/uploadMiddleware');
+
+// Todas as rotas de admin requerem autenticação de admin
+router.use(isAdmin);
+
+// Dashboard
+router.get('/', adminController.dashboard);
+
+// QR Code
+router.get('/qrcode', adminController.gerarQRCode);
+
+// --- Ementa ---
+router.get('/menu', adminController.listarMenu);
+router.get('/menu/new', adminController.novoPratoForm);
+router.post(
+  '/menu',
+  upload.single('imagem'),
+  [
+    body('nome_prato').trim().notEmpty().withMessage('O nome do prato é obrigatório.').escape(),
+    body('descricao').trim().notEmpty().withMessage('A descrição é obrigatória.').escape(),
+    body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape(),
+    body('data_disponivel').notEmpty().withMessage('A data é obrigatória.'),
+    body('preco').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Preço inválido.'),
+  ],
+  adminController.criarPrato,
+);
+router.get('/menu/:id/edit', adminController.editarPratoForm);
+router.put(
+  '/menu/:id',
+  upload.single('imagem'),
+  [
+    body('nome_prato').trim().notEmpty().withMessage('O nome do prato é obrigatório.').escape(),
+    body('descricao').trim().notEmpty().withMessage('A descrição é obrigatória.').escape(),
+    body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape(),
+    body('data_disponivel').notEmpty().withMessage('A data é obrigatória.'),
+    body('preco').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Preço inválido.'),
+  ],
+  adminController.atualizarPrato,
+);
+router.delete('/menu/:id', adminController.eliminarPrato);
+router.patch('/menu/:id/toggle', adminController.togglePrato);
+
+// --- Reservas ---
+router.get('/reservations', adminController.listarReservas);
+router.patch('/reservations/:id/status', adminController.atualizarStatusReserva);
+
+// --- Utilizadores ---
+router.get('/users', adminController.listarUtilizadores);
+router.post(
+  '/users',
+  [
+    body('nome').trim().notEmpty().withMessage('O nome é obrigatório.').escape(),
+    body('email').trim().isEmail().withMessage('Email inválido.').normalizeEmail(),
+    body('role').isIn(['admin', 'funcionario']).withMessage('Papel inválido.'),
+  ],
+  adminController.criarUtilizador,
+);
+router.delete('/users/:id', adminController.eliminarUtilizador);
+
+module.exports = router;

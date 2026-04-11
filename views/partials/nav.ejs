@@ -1,0 +1,55 @@
+<nav class="bg-brand-700 shadow-lg">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex justify-between items-center h-16">
+      <!-- Logo -->
+      <a href="/" class="flex items-center space-x-2">
+        <span class="text-2xl">🍞</span>
+        <span class="text-brand-50 font-bold text-lg" style="font-family: 'Playfair Display', serif;">Gostos d' Arrábida</span>
+      </a>
+
+      <!-- Menu Desktop -->
+      <div class="hidden md:flex items-center space-x-6">
+        <a href="/" class="text-brand-200 hover:text-white transition">Início</a>
+        <a href="/menu" class="text-brand-200 hover:text-white transition">Ementa</a>
+        <a href="/reservar" class="text-brand-200 hover:text-white transition">Reservar</a>
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin" class="text-brand-300 hover:text-white transition">Admin</a>
+          <% } %>
+          <% if (currentUser.role === 'admin' || currentUser.role === 'funcionario') { %>
+            <a href="/staff" class="text-brand-300 hover:text-white transition">Staff</a>
+          <% } %>
+          <span class="text-brand-400 text-sm">Olá, <%= currentUser.nome %></span>
+          <a href="/auth/logout" class="bg-brand-600 text-white px-3 py-1 rounded hover:bg-brand-800 transition text-sm">Sair</a>
+        <% } else { %>
+          <a href="/auth/login" class="bg-brand-400 text-white px-4 py-1 rounded hover:bg-brand-500 transition text-sm">Entrar</a>
+        <% } %>
+      </div>
+
+      <!-- Botão Mobile -->
+      <button id="mobile-menu-btn" class="md:hidden text-brand-200 hover:text-white">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden md:hidden pb-4">
+      <a href="/" class="block py-2 text-brand-200 hover:text-white">Início</a>
+      <a href="/menu" class="block py-2 text-brand-200 hover:text-white">Ementa</a>
+      <a href="/reservar" class="block py-2 text-brand-200 hover:text-white">Reservar</a>
+      <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+        <% if (currentUser.role === 'admin') { %>
+          <a href="/admin" class="block py-2 text-brand-300 hover:text-white">Admin</a>
+        <% } %>
+        <% if (currentUser.role === 'admin' || currentUser.role === 'funcionario') { %>
+          <a href="/staff" class="block py-2 text-brand-300 hover:text-white">Staff</a>
+        <% } %>
+        <a href="/auth/logout" class="block py-2 text-red-300 hover:text-white">Sair</a>
+      <% } else { %>
+        <a href="/auth/login" class="block py-2 text-brand-300 hover:text-white">Entrar</a>
+      <% } %>
+    </div>
+  </div>
+</nav>

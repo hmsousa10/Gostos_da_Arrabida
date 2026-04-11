@@ -1,0 +1,49 @@
+<section class="max-w-7xl mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold text-brand-700 mb-8" style="font-family: 'Playfair Display', serif;">📊 Painel de Administração</h1>
+
+  <!-- Cartões de estatísticas -->
+  <div class="grid md:grid-cols-3 gap-6 mb-10">
+    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-brand-400">
+      <p class="text-sm text-gray-500">Reservas Hoje</p>
+      <p class="text-3xl font-bold text-brand-700"><%= totalReservasHoje %></p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-yellow-400">
+      <p class="text-sm text-gray-500">Pendentes</p>
+      <p class="text-3xl font-bold text-yellow-600"><%= reservasPendentes %></p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-green-400">
+      <p class="text-sm text-gray-500">Pratos na Ementa Hoje</p>
+      <p class="text-3xl font-bold text-green-600"><%= totalMenuHoje %></p>
+    </div>
+  </div>
+
+  <!-- Ações rápidas -->
+  <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+    <a href="/admin/menu" class="bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition text-center">
+      <div class="text-3xl mb-2">🍽️</div>
+      <p class="font-semibold text-brand-700">Gerir Ementa</p>
+    </a>
+    <a href="/admin/reservations" class="bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition text-center">
+      <div class="text-3xl mb-2">📋</div>
+      <p class="font-semibold text-brand-700">Ver Reservas</p>
+    </a>
+    <a href="/admin/users" class="bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition text-center">
+      <div class="text-3xl mb-2">👥</div>
+      <p class="font-semibold text-brand-700">Gerir Utilizadores</p>
+    </a>
+    <a href="/staff" class="bg-white rounded-xl shadow-sm p-5 hover:shadow-md transition text-center">
+      <div class="text-3xl mb-2">🏪</div>
+      <p class="font-semibold text-brand-700">Painel Staff</p>
+    </a>
+  </div>
+
+  <!-- QR Code -->
+  <div class="bg-white rounded-xl shadow-sm p-6 text-center">
+    <h2 class="text-xl font-bold text-brand-700 mb-4">📱 QR Code da Ementa</h2>
+    <p class="text-gray-500 mb-4">Imprima este QR Code e coloque nas mesas do restaurante.</p>
+    <div class="inline-block bg-brand-50 p-4 rounded-xl border border-brand-200">
+      <img src="/admin/qrcode" alt="QR Code para a ementa" class="w-48 h-48">
+    </div>
+    <p class="text-sm text-gray-400 mt-3">Aponta para: <code class="bg-gray-100 px-2 py-1 rounded"><%= menuUrl %></code></p>
+  </div>
+</section>

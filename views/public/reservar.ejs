@@ -1,0 +1,86 @@
+<section class="max-w-2xl mx-auto px-4 py-8">
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">📅 Fazer Reserva</h1>
+    <p class="text-brand-500 mt-2">Reserve a sua mesa ou faça a sua encomenda</p>
+    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
+  </div>
+
+  <% if (errors && errors.length > 0) { %>
+    <div class="bg-red-50 border border-red-300 text-red-700 rounded-lg p-4 mb-6">
+      <p class="font-semibold mb-2">Corrija os seguintes erros:</p>
+      <ul class="list-disc list-inside text-sm">
+        <% errors.forEach(function(error) { %>
+          <li><%= error.msg %></li>
+        <% }); %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form action="/reservar" method="POST" class="bg-white rounded-xl shadow-md p-6 space-y-5">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <!-- Nome -->
+    <div>
+      <label for="nome" class="block text-sm font-semibold text-brand-700 mb-1">Nome Completo *</label>
+      <input type="text" id="nome" name="nome" required
+        value="<%= formData.nome || '' %>"
+        class="w-full border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 focus:border-brand-400 outline-none">
+    </div>
+
+    <!-- Email -->
+    <div>
+      <label for="email" class="block text-sm font-semibold text-brand-700 mb-1">Email *</label>
+      <input type="email" id="email" name="email" required
+        value="<%= formData.email || '' %>"
+        class="w-full border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 focus:border-brand-400 outline-none">
+    </div>
+
+    <!-- Telefone -->
+    <div>
+      <label for="telefone" class="block text-sm font-semibold text-brand-700 mb-1">Telefone</label>
+      <input type="tel" id="telefone" name="telefone"
+        value="<%= formData.telefone || '' %>"
+        class="w-full border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 focus:border-brand-400 outline-none">
+    </div>
+
+    <!-- Tipo -->
+    <div>
+      <label for="tipo" class="block text-sm font-semibold text-brand-700 mb-1">Tipo de Reserva *</label>
+      <select id="tipo" name="tipo" required
+        class="w-full border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 focus:border-brand-400 outline-none">
+        <option value="mesa" <%= (formData.tipo === 'mesa') ? 'selected' : '' %>>🍽️ Reserva de Mesa</option>
+        <option value="encomenda" <%= (formData.tipo === 'encomenda') ? 'selected' : '' %>>📦 Encomenda</option>
+      </select>
+    </div>
+
+    <!-- Data e Hora -->
+    <div>
+      <label for="data_hora" class="block text-sm font-semibold text-brand-700 mb-1">Data e Hora *</label>
+      <input type="datetime-local" id="data_hora" name="data_hora" required
+        value="<%= formData.data_hora || '' %>"
+        class="w-full border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 focus:border-brand-400 outline-none">
+    </div>
+
+    <!-- Número de Pessoas -->
+    <div>
+      <label for="numero_pessoas" class="block text-sm font-semibold text-brand-700 mb-1">Número de Pessoas</label>
+      <input type="number" id="numero_pessoas" name="numero_pessoas" min="1" max="50"
+        value="<%= formData.numero_pessoas || '' %>"
+        class="w-full border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 focus:border-brand-400 outline-none">
+    </div>
+
+    <!-- Detalhes -->
+    <div>
+      <label for="detalhes" class="block text-sm font-semibold text-brand-700 mb-1">Detalhes / Observações</label>
+      <textarea id="detalhes" name="detalhes" rows="3"
+        class="w-full border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 focus:border-brand-400 outline-none"><%= formData.detalhes || '' %></textarea>
+    </div>
+
+    <button type="submit" class="w-full bg-brand-700 text-white font-semibold py-3 rounded-lg hover:bg-brand-800 transition">
+      ✅ Confirmar Reserva
+    </button>
+  </form>
+
+  <div class="mt-6 text-center text-sm text-gray-500">
+    <p>Confirmaremos a sua reserva dentro de 2 horas. Para questões urgentes, ligue para +351 22 403 6301.</p>
+  </div>
+</section>
