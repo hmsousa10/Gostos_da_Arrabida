@@ -6,6 +6,9 @@ jest.mock('../config/database', () => ({
     findMany: jest.fn(),
     count: jest.fn(),
   },
+  standardProduct: {
+    findMany: jest.fn(),
+  },
   reservation: {
     create: jest.fn(),
     findMany: jest.fn(),
@@ -36,30 +39,69 @@ describe('Rotas Públicas', () => {
 
   describe('GET /', () => {
     it('deve retornar 200 e mostrar a página inicial', async () => {
-      prisma.dailyMenu.findMany.mockResolvedValue([]);
+      prisma.standardProduct.findMany.mockResolvedValue([]);
 
       const res = await request(app).get('/');
       expect(res.status).toBe(200);
       expect(res.text).toContain("Gostos d' Arrábida");
     });
 
-    it('deve mostrar destaques do dia quando existem', async () => {
-      prisma.dailyMenu.findMany.mockResolvedValue([
+    it('deve mostrar produtos em destaque quando existem', async () => {
+      prisma.standardProduct.findMany.mockResolvedValue([
         {
           id: 1,
-          nome_prato: 'Sopa de Legumes',
+          nome: 'Croissant',
           descricao: 'Sopa caseira',
           categoria: 'Sopa',
           preco: 2.50,
           imagem_url: null,
-          data_disponivel: new Date(),
           ativo: true,
+          destaque: true,
         },
       ]);
 
       const res = await request(app).get('/');
       expect(res.status).toBe(200);
-      expect(res.text).toContain('Sopa de Legumes');
+      expect(res.text).toContain('Croissant');
+      expect(res.text).toContain('As Nossas Especialidades');
+    });
+  });
+
+  describe('GET /produtos', () => {
+    it('deve retornar 200 e mostrar a montra', async () => {
+      prisma.standardProduct.findMany.mockResolvedValue([]);
+
+      const res = await request(app).get('/produtos');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('A Nossa Montra');
+    });
+
+    it('deve agrupar produtos por categoria', async () => {
+      prisma.standardProduct.findMany.mockResolvedValue([
+        {
+          id: 1,
+          nome: 'Pão quente',
+          descricao: 'Pão do dia',
+          categoria: 'Padaria',
+          preco: 0.5,
+          imagem_url: null,
+          ativo: true,
+        },
+        {
+          id: 2,
+          nome: 'Bolo de Bolacha',
+          descricao: 'Tradicional',
+          categoria: 'Pastelaria Tradicional',
+          preco: 2.5,
+          imagem_url: null,
+          ativo: true,
+        },
+      ]);
+
+      const res = await request(app).get('/produtos');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Padaria');
+      expect(res.text).toContain('Pastelaria Tradicional');
     });
   });
 

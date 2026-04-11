@@ -61,3 +61,15 @@ model DailyMenu {
   ativo           Boolean  @default(true)
   createdAt       DateTime @default(now())
 }
+
+model StandardProduct {
+  id         Int      @id @default(autoincrement())
+  nome       String
+  descricao  String   @db.Text
+  imagem_url String?
+  categoria  String
+  preco      Decimal? @db.Decimal(5, 2)
+  destaque   Boolean  @default(false)
+  ativo      Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}

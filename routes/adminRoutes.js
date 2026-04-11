@@ -45,6 +45,35 @@ router.put(
 router.delete('/menu/:id', adminController.eliminarPrato);
 router.patch('/menu/:id/toggle', adminController.togglePrato);
 
+// --- Produtos Standard ---
+router.get('/standard-products', adminController.listarProdutosStandard);
+router.get('/standard-products/new', adminController.novoProdutoStandardForm);
+router.post(
+  '/standard-products',
+  upload.single('imagem'),
+  [
+    body('nome').trim().notEmpty().withMessage('O nome do produto é obrigatório.').escape(),
+    body('descricao').trim().notEmpty().withMessage('A descrição é obrigatória.').escape(),
+    body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape(),
+    body('preco').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Preço inválido.'),
+  ],
+  adminController.criarProdutoStandard,
+);
+router.get('/standard-products/:id/edit', adminController.editarProdutoStandardForm);
+router.put(
+  '/standard-products/:id',
+  upload.single('imagem'),
+  [
+    body('nome').trim().notEmpty().withMessage('O nome do produto é obrigatório.').escape(),
+    body('descricao').trim().notEmpty().withMessage('A descrição é obrigatória.').escape(),
+    body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape(),
+    body('preco').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Preço inválido.'),
+  ],
+  adminController.atualizarProdutoStandard,
+);
+router.delete('/standard-products/:id', adminController.eliminarProdutoStandard);
+router.patch('/standard-products/:id/toggle-destaque', adminController.toggleDestaqueProdutoStandard);
+
 // --- Reservas ---
 router.get('/reservations', adminController.listarReservas);
 router.patch('/reservations/:id/status', adminController.atualizarStatusReserva);

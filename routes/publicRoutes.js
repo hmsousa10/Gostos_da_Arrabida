@@ -9,6 +9,9 @@ router.get('/', publicController.index);
 // Ementa do dia
 router.get('/menu', publicController.menu);
 
+// Montra de produtos fixos
+router.get('/produtos', publicController.produtos);
+
 // Reserva — formulário
 router.get('/reservar', publicController.reservarForm);
 

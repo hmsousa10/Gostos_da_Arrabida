@@ -1,0 +1,68 @@
+<section class="max-w-7xl mx-auto px-4 py-8">
+  <%
+    // Formata preços de forma segura para suportar Decimal/string/number.
+    const formatPrice = function(price) {
+      if (price === null || price === undefined || price === '') return null;
+      const raw = typeof price === 'object' && typeof price.toString === 'function' ? price.toString() : price;
+      const parsed = Number.parseFloat(raw);
+      return Number.isFinite(parsed) ? parsed.toFixed(2) : null;
+    };
+  %>
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">🛍️ Gerir Produtos Standard</h1>
+    <a href="/admin/standard-products/new" class="bg-brand-700 text-white px-4 py-2 rounded-lg hover:bg-brand-800 transition">
+      + Novo Produto
+    </a>
+  </div>
+
+  <% if (items && items.length > 0) { %>
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-brand-100">
+          <tr>
+            <th class="text-left px-4 py-3 text-brand-700">Produto</th>
+            <th class="text-left px-4 py-3 text-brand-700">Categoria</th>
+            <th class="text-left px-4 py-3 text-brand-700">Preço</th>
+            <th class="text-center px-4 py-3 text-brand-700">Ativo</th>
+            <th class="text-center px-4 py-3 text-brand-700">Destaque</th>
+            <th class="text-right px-4 py-3 text-brand-700">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% items.forEach(function(item) { %>
+            <tr class="border-t border-brand-100 hover:bg-brand-50">
+              <td class="px-4 py-3 font-semibold"><%= item.nome %></td>
+              <td class="px-4 py-3"><%= item.categoria %></td>
+              <% const precoFormatado = formatPrice(item.preco); %>
+              <td class="px-4 py-3"><%= precoFormatado ? precoFormatado + ' €' : '—' %></td>
+              <td class="px-4 py-3 text-center"><%= item.ativo ? '✅' : '❌' %></td>
+              <td class="px-4 py-3 text-center">
+                <form action="/admin/standard-products/<%= item.id %>/toggle-destaque?_method=PATCH" method="POST" class="inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="_method" value="PATCH">
+                  <button type="submit" class="text-lg" title="<%= item.destaque ? 'Remover destaque' : 'Colocar em destaque' %>">
+                    <%= item.destaque ? '⭐' : '☆' %>
+                  </button>
+                </form>
+              </td>
+              <td class="px-4 py-3 text-right space-x-2">
+                <a href="/admin/standard-products/<%= item.id %>/edit" class="text-brand-600 hover:underline text-sm">Editar</a>
+                <form action="/admin/standard-products/<%= item.id %>?_method=DELETE" method="POST" class="inline"
+                  onsubmit="return confirm('Tem a certeza que deseja eliminar este produto?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="_method" value="DELETE">
+                  <button type="submit" class="text-red-600 hover:underline text-sm">Eliminar</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="text-center py-12 text-gray-500">
+      <p class="text-xl">Nenhum produto standard encontrado.</p>
+      <a href="/admin/standard-products/new" class="inline-block mt-4 text-brand-600 hover:underline">+ Adicionar primeiro produto</a>
+    </div>
+  <% } %>
+</section>

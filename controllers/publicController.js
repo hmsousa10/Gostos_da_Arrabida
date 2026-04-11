@@ -7,21 +7,14 @@ const { enviarConfirmacaoReserva } = require('../config/email');
  */
 async function index(req, res, next) {
   try {
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    const amanha = new Date(hoje);
-    amanha.setDate(amanha.getDate() + 1);
-
-    const destaques = await prisma.dailyMenu.findMany({
+    // Produtos fixos em destaque para a secção de especialidades
+    const destaques = await prisma.standardProduct.findMany({
       where: {
         ativo: true,
-        data_disponivel: {
-          gte: hoje,
-          lt: amanha,
-        },
+        destaque: true,
       },
       take: 3,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { nome: 'asc' }],
     });
 
     res.render('public/index', {
@@ -67,6 +60,34 @@ async function menu(req, res, next) {
       title: 'Ementa do Dia',
       menuAgrupado,
       dataHoje: hoje.toLocaleDateString('pt-PT', { dateStyle: 'full' }),
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Montra de produtos fixos (GET /produtos)
+ */
+async function produtos(req, res, next) {
+  try {
+    const items = await prisma.standardProduct.findMany({
+      where: { ativo: true },
+      orderBy: [{ categoria: 'asc' }, { nome: 'asc' }],
+    });
+
+    // Agrupar produtos por categoria para facilitar renderização na montra
+    const produtosAgrupados = {};
+    items.forEach((item) => {
+      if (!produtosAgrupados[item.categoria]) {
+        produtosAgrupados[item.categoria] = [];
+      }
+      produtosAgrupados[item.categoria].push(item);
+    });
+
+    res.render('public/produtos', {
+      title: 'A Nossa Montra',
+      produtosAgrupados,
     });
   } catch (error) {
     next(error);
@@ -131,4 +152,4 @@ async function reservarSubmit(req, res, next) {
   }
 }
 
-module.exports = { index, menu, reservarForm, reservarSubmit };
+module.exports = { index, menu, produtos, reservarForm, reservarSubmit };
