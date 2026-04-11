@@ -46,42 +46,42 @@
   </div>
 </section>
 
-<!-- Destaques do Dia -->
+<!-- As Nossas Especialidades (Produtos Standard em destaque) -->
 <section class="bg-brand-100 py-16">
   <div class="max-w-7xl mx-auto px-4">
     <div class="text-center mb-12">
-      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Destaques do Dia</h2>
+      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">As Nossas Especialidades</h2>
       <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
     </div>
     <% if (destaques && destaques.length > 0) { %>
       <div class="grid md:grid-cols-3 gap-8">
         <% destaques.forEach(function(item) { %>
           <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition">
-            <% if (item.imagem_url) { %>
-              <img src="<%= item.imagem_url %>" alt="<%= item.nome_prato %>" class="w-full h-48 object-cover">
-            <% } else { %>
-              <div class="w-full h-48 bg-brand-200 flex items-center justify-center text-5xl">🍽️</div>
-            <% } %>
-            <div class="p-5">
-              <span class="text-xs bg-brand-100 text-brand-700 px-2 py-1 rounded-full"><%= item.categoria %></span>
-              <h3 class="text-lg font-bold text-brand-800 mt-2"><%= item.nome_prato %></h3>
-              <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
-              <% if (item.preco) { %>
-                <p class="text-brand-600 font-bold mt-2"><%= parseFloat(item.preco).toFixed(2) %> €</p>
+              <% if (item.imagem_url) { %>
+                <img src="<%= item.imagem_url %>" alt="<%= item.nome %>" class="w-full h-48 object-cover">
+              <% } else { %>
+                <div class="w-full h-48 bg-brand-200 flex items-center justify-center text-5xl">🍽️</div>
               <% } %>
-            </div>
+              <div class="p-5">
+                <span class="text-xs bg-brand-100 text-brand-700 px-2 py-1 rounded-full"><%= item.categoria %></span>
+                <h3 class="text-lg font-bold text-brand-800 mt-2"><%= item.nome %></h3>
+                <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
+                <% if (item.preco) { %>
+                  <p class="text-brand-600 font-bold mt-2"><%= parseFloat(item.preco).toFixed(2) %> €</p>
+                <% } %>
+              </div>
           </div>
         <% }); %>
       </div>
       <div class="text-center mt-8">
-        <a href="/menu" class="inline-block bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">
-          Ver Ementa Completa →
+        <a href="/produtos" class="inline-block bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">
+          Ver A Nossa Montra →
         </a>
       </div>
     <% } else { %>
       <div class="text-center text-gray-500 py-8">
-        <p class="text-xl">A ementa de hoje ainda não foi publicada.</p>
-        <p class="text-sm mt-2">Volte mais tarde para ver os nossos pratos do dia!</p>
+        <p class="text-xl">Ainda não existem especialidades em destaque.</p>
+        <p class="text-sm mt-2">Consulte a nossa montra para ver todos os produtos disponíveis.</p>
       </div>
     <% } %>
   </div>

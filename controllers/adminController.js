@@ -263,6 +263,186 @@ async function togglePrato(req, res, next) {
 }
 
 /**
+ * Listar produtos standard (GET)
+ */
+async function listarProdutosStandard(req, res, next) {
+  try {
+    const items = await prisma.standardProduct.findMany({
+      orderBy: [{ categoria: 'asc' }, { nome: 'asc' }],
+    });
+
+    res.render('admin/standard-products', {
+      title: 'Gerir Produtos Standard',
+      items,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Formulário de novo produto standard (GET)
+ */
+async function novoProdutoStandardForm(req, res) {
+  res.render('admin/standard-product-form', {
+    title: 'Novo Produto Standard',
+    produto: null,
+    errors: [],
+    formData: {},
+  });
+}
+
+/**
+ * Criar produto standard (POST)
+ */
+async function criarProdutoStandard(req, res, next) {
+  try {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      return res.status(400).render('admin/standard-product-form', {
+        title: 'Novo Produto Standard',
+        produto: null,
+        errors: errors.array(),
+        formData: req.body,
+      });
+    }
+
+    const { nome, descricao, categoria, preco, destaque, ativo } = req.body;
+    await prisma.standardProduct.create({
+      data: {
+        nome,
+        descricao,
+        categoria,
+        preco: preco ? parseFloat(preco) : null,
+        destaque: destaque === 'on',
+        ativo: ativo === 'on',
+        imagem_url: req.file ? `/images/uploads/${req.file.filename}` : null,
+      },
+    });
+
+    req.session.flash = { type: 'success', message: 'Produto standard criado com sucesso!' };
+    return res.redirect('/admin/standard-products');
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Formulário de edição de produto standard (GET)
+ */
+async function editarProdutoStandardForm(req, res, next) {
+  try {
+    const produto = await prisma.standardProduct.findUnique({
+      where: { id: parseInt(req.params.id) },
+    });
+
+    if (!produto) {
+      req.session.flash = { type: 'error', message: 'Produto standard não encontrado.' };
+      return res.redirect('/admin/standard-products');
+    }
+
+    res.render('admin/standard-product-form', {
+      title: 'Editar Produto Standard',
+      produto,
+      errors: [],
+      formData: {},
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Atualizar produto standard (PUT)
+ */
+async function atualizarProdutoStandard(req, res, next) {
+  try {
+    const errors = validationResult(req);
+    const id = parseInt(req.params.id);
+
+    if (!errors.isEmpty()) {
+      const produto = await prisma.standardProduct.findUnique({ where: { id } });
+      return res.status(400).render('admin/standard-product-form', {
+        title: 'Editar Produto Standard',
+        produto,
+        errors: errors.array(),
+        formData: req.body,
+      });
+    }
+
+    const { nome, descricao, categoria, preco, destaque, ativo } = req.body;
+    const updateData = {
+      nome,
+      descricao,
+      categoria,
+      preco: preco ? parseFloat(preco) : null,
+      destaque: destaque === 'on',
+      ativo: ativo === 'on',
+    };
+
+    if (req.file) {
+      updateData.imagem_url = `/images/uploads/${req.file.filename}`;
+    }
+
+    await prisma.standardProduct.update({
+      where: { id },
+      data: updateData,
+    });
+
+    req.session.flash = { type: 'success', message: 'Produto standard atualizado com sucesso!' };
+    return res.redirect('/admin/standard-products');
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Eliminar produto standard (DELETE)
+ */
+async function eliminarProdutoStandard(req, res, next) {
+  try {
+    await prisma.standardProduct.delete({
+      where: { id: parseInt(req.params.id) },
+    });
+
+    req.session.flash = { type: 'success', message: 'Produto standard eliminado com sucesso!' };
+    return res.redirect('/admin/standard-products');
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Alternar estado de destaque do produto standard (PATCH)
+ */
+async function toggleDestaqueProdutoStandard(req, res, next) {
+  try {
+    const produto = await prisma.standardProduct.findUnique({
+      where: { id: parseInt(req.params.id) },
+    });
+
+    if (!produto) {
+      req.session.flash = { type: 'error', message: 'Produto standard não encontrado.' };
+      return res.redirect('/admin/standard-products');
+    }
+
+    await prisma.standardProduct.update({
+      where: { id: produto.id },
+      data: { destaque: !produto.destaque },
+    });
+
+    req.session.flash = {
+      type: 'success',
+      message: `Destaque ${!produto.destaque ? 'ativado' : 'desativado'} com sucesso!`,
+    };
+    return res.redirect('/admin/standard-products');
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
  * Listar reservas (GET)
  */
 async function listarReservas(req, res, next) {
@@ -443,6 +623,13 @@ module.exports = {
   atualizarPrato,
   eliminarPrato,
   togglePrato,
+  listarProdutosStandard,
+  novoProdutoStandardForm,
+  criarProdutoStandard,
+  editarProdutoStandardForm,
+  atualizarProdutoStandard,
+  eliminarProdutoStandard,
+  toggleDestaqueProdutoStandard,
   listarReservas,
   atualizarStatusReserva,
   listarUtilizadores,

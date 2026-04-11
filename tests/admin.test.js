@@ -16,6 +16,13 @@ jest.mock('../config/database', () => ({
     delete: jest.fn(),
     count: jest.fn().mockResolvedValue(0),
   },
+  standardProduct: {
+    findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+  },
   reservation: {
     findMany: jest.fn().mockResolvedValue([]),
     update: jest.fn(),
@@ -242,6 +249,60 @@ describe('Rotas de Administração', () => {
         .send({ _csrf: csrfToken, status: 'invalido' });
 
       expect(res.status).toBe(302);
+    });
+  });
+
+  describe('Gestão de Produtos Standard', () => {
+    it('deve listar produtos standard', async () => {
+      prisma.standardProduct.findMany.mockResolvedValue([]);
+
+      const agent = await authenticatedAgent();
+      const res = await agent.get('/admin/standard-products');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Gerir Produtos Standard');
+    });
+
+    it('deve mostrar formulário de novo produto standard', async () => {
+      const agent = await authenticatedAgent();
+      const res = await agent.get('/admin/standard-products/new');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Novo Produto Standard');
+    });
+
+    it('deve criar um novo produto standard com dados válidos', async () => {
+      prisma.standardProduct.create.mockResolvedValue({ id: 1 });
+
+      const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
+      const res = await agent
+        .post('/admin/standard-products')
+        .type('form')
+        .send({
+          _csrf: csrfToken,
+          nome: 'Croissant',
+          descricao: 'Folhado artesanal',
+          categoria: 'Padaria',
+          preco: '1.20',
+          ativo: 'on',
+          destaque: 'on',
+        });
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/admin/standard-products');
+    });
+
+    it('deve alternar destaque de um produto standard', async () => {
+      prisma.standardProduct.findUnique.mockResolvedValue({ id: 1, destaque: false });
+      prisma.standardProduct.update.mockResolvedValue({ id: 1, destaque: true });
+
+      const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
+      const res = await agent
+        .patch('/admin/standard-products/1/toggle-destaque')
+        .set('x-csrf-token', csrfToken);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/admin/standard-products');
     });
   });
 

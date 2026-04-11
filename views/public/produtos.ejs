@@ -1,0 +1,38 @@
+<section class="max-w-6xl mx-auto px-4 py-10">
+  <div class="text-center mb-10">
+    <h1 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">🛍️ A Nossa Montra</h1>
+    <p class="text-brand-500 mt-2">Produtos fixos da padaria e pastelaria</p>
+    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
+  </div>
+
+  <% const categorias = Object.keys(produtosAgrupados); %>
+  <% if (categorias.length > 0) { %>
+    <% categorias.forEach(function(categoria) { %>
+      <div class="mb-10">
+        <h2 class="text-2xl font-bold text-brand-700 mb-4 border-b-2 border-brand-300 pb-2"><%= categoria %></h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <% produtosAgrupados[categoria].forEach(function(item) { %>
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
+              <% if (item.imagem_url) { %>
+                <img src="<%= item.imagem_url %>" alt="<%= item.nome %>" class="w-full h-44 object-cover">
+              <% } else { %>
+                <div class="w-full h-44 bg-brand-100 flex items-center justify-center text-5xl">🥐</div>
+              <% } %>
+              <div class="p-5">
+                <h3 class="text-lg font-bold text-brand-800"><%= item.nome %></h3>
+                <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
+                <% if (item.preco) { %>
+                  <p class="text-brand-600 font-bold mt-3"><%= parseFloat(item.preco).toFixed(2) %> €</p>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    <% }); %>
+  <% } else { %>
+    <div class="text-center py-14">
+      <p class="text-xl text-gray-500">Ainda não existem produtos disponíveis na montra.</p>
+    </div>
+  <% } %>
+</section>
