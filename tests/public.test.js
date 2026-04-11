@@ -1,0 +1,171 @@
+const request = require('supertest');
+
+// Mock do Prisma antes de importar a app
+jest.mock('../config/database', () => ({
+  dailyMenu: {
+    findMany: jest.fn(),
+    count: jest.fn(),
+  },
+  reservation: {
+    create: jest.fn(),
+    findMany: jest.fn(),
+    count: jest.fn(),
+  },
+  $connect: jest.fn(),
+  $disconnect: jest.fn(),
+}));
+
+jest.mock('../config/email', () => ({
+  enviarConfirmacaoReserva: jest.fn().mockResolvedValue({}),
+  enviarCredenciaisFuncionario: jest.fn().mockResolvedValue({}),
+  getTransporter: jest.fn(),
+}));
+
+const app = require('../app');
+const prisma = require('../config/database');
+
+describe('Rotas Públicas', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('GET /', () => {
+    it('deve retornar 200 e mostrar a página inicial', async () => {
+      prisma.dailyMenu.findMany.mockResolvedValue([]);
+
+      const res = await request(app).get('/');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain("Gostos d' Arrábida");
+    });
+
+    it('deve mostrar destaques do dia quando existem', async () => {
+      prisma.dailyMenu.findMany.mockResolvedValue([
+        {
+          id: 1,
+          nome_prato: 'Sopa de Legumes',
+          descricao: 'Sopa caseira',
+          categoria: 'Sopa',
+          preco: 2.50,
+          imagem_url: null,
+          data_disponivel: new Date(),
+          ativo: true,
+        },
+      ]);
+
+      const res = await request(app).get('/');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Sopa de Legumes');
+    });
+  });
+
+  describe('GET /menu', () => {
+    it('deve retornar 200 e mostrar a ementa', async () => {
+      prisma.dailyMenu.findMany.mockResolvedValue([]);
+
+      const res = await request(app).get('/menu');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Ementa do Dia');
+    });
+
+    it('deve mostrar mensagem quando não há ementa', async () => {
+      prisma.dailyMenu.findMany.mockResolvedValue([]);
+
+      const res = await request(app).get('/menu');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('ainda não');
+    });
+
+    it('deve agrupar items por categoria', async () => {
+      prisma.dailyMenu.findMany.mockResolvedValue([
+        {
+          id: 1,
+          nome_prato: 'Sopa de Legumes',
+          descricao: 'Sopa caseira',
+          categoria: 'Sopa',
+          preco: 2.50,
+          imagem_url: null,
+        },
+        {
+          id: 2,
+          nome_prato: 'Bacalhau à Brás',
+          descricao: 'Bacalhau',
+          categoria: 'Prato Principal',
+          preco: 8.50,
+          imagem_url: null,
+        },
+      ]);
+
+      const res = await request(app).get('/menu');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Sopa');
+      expect(res.text).toContain('Prato Principal');
+    });
+  });
+
+  describe('GET /reservar', () => {
+    it('deve retornar 200 e mostrar o formulário de reserva', async () => {
+      const res = await request(app).get('/reservar');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Fazer Reserva');
+    });
+  });
+
+  describe('POST /reservar', () => {
+    it('deve retornar erro de validação com campos em falta', async () => {
+      const res = await request(app)
+        .post('/reservar')
+        .type('form')
+        .send({});
+
+      expect(res.status).toBe(400);
+      expect(res.text).toContain('obrigat');
+    });
+
+    it('deve criar reserva com dados válidos e redirecionar', async () => {
+      prisma.reservation.create.mockResolvedValue({
+        id: 1,
+        nome_cliente: 'Teste',
+        email_cliente: 'teste@test.com',
+        tipo: 'mesa',
+        data_hora: new Date('2026-12-25T12:00:00'),
+        status: 'pendente',
+      });
+
+      const res = await request(app)
+        .post('/reservar')
+        .type('form')
+        .send({
+          nome: 'Teste',
+          email: 'teste@test.com',
+          tipo: 'mesa',
+          data_hora: '2026-12-25T12:00',
+          numero_pessoas: '4',
+        });
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/reservar');
+      expect(prisma.reservation.create).toHaveBeenCalled();
+    });
+
+    it('deve retornar erro com email inválido', async () => {
+      const res = await request(app)
+        .post('/reservar')
+        .type('form')
+        .send({
+          nome: 'Teste',
+          email: 'email-invalido',
+          tipo: 'mesa',
+          data_hora: '2026-12-25T12:00',
+        });
+
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('GET /pagina-inexistente', () => {
+    it('deve retornar 404', async () => {
+      const res = await request(app).get('/pagina-inexistente');
+      expect(res.status).toBe(404);
+    });
+  });
+});

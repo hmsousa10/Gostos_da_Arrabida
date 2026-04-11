@@ -1,0 +1,27 @@
+/* Gostos d' Arrábida — Estilos personalizados */
+
+/* Fontes */
+body {
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Transições suaves */
+a, button {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Scroll suave */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Estilo para tabelas em mobile */
+@media (max-width: 768px) {
+  table {
+    font-size: 0.8rem;
+  }
+}

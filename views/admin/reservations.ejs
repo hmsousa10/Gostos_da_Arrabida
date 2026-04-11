@@ -1,0 +1,87 @@
+<section class="max-w-7xl mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold text-brand-700 mb-8" style="font-family: 'Playfair Display', serif;">📋 Gerir Reservas</h1>
+
+  <!-- Filtros -->
+  <form method="GET" action="/admin/reservations" class="mb-6 flex flex-wrap items-end gap-4">
+    <div>
+      <label class="block text-sm font-semibold text-brand-700 mb-1">Data</label>
+      <input type="date" name="data" value="<%= filtros.data %>"
+        class="border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-brand-700 mb-1">Estado</label>
+      <select name="status" class="border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+        <option value="">Todos</option>
+        <option value="pendente" <%= filtros.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
+        <option value="confirmada" <%= filtros.status === 'confirmada' ? 'selected' : '' %>>Confirmada</option>
+        <option value="concluida" <%= filtros.status === 'concluida' ? 'selected' : '' %>>Concluída</option>
+        <option value="cancelada" <%= filtros.status === 'cancelada' ? 'selected' : '' %>>Cancelada</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-brand-700 mb-1">Tipo</label>
+      <select name="tipo" class="border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+        <option value="">Todos</option>
+        <option value="mesa" <%= filtros.tipo === 'mesa' ? 'selected' : '' %>>Mesa</option>
+        <option value="encomenda" <%= filtros.tipo === 'encomenda' ? 'selected' : '' %>>Encomenda</option>
+      </select>
+    </div>
+    <button type="submit" class="bg-brand-400 text-white px-4 py-2 rounded-lg hover:bg-brand-500 transition">Filtrar</button>
+    <a href="/admin/reservations" class="text-brand-600 hover:underline text-sm">Limpar</a>
+  </form>
+
+  <% if (reservas && reservas.length > 0) { %>
+    <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-brand-100">
+          <tr>
+            <th class="text-left px-4 py-3 text-brand-700">Cliente</th>
+            <th class="text-left px-4 py-3 text-brand-700">Tipo</th>
+            <th class="text-left px-4 py-3 text-brand-700">Data/Hora</th>
+            <th class="text-left px-4 py-3 text-brand-700">Pessoas</th>
+            <th class="text-left px-4 py-3 text-brand-700">Estado</th>
+            <th class="text-right px-4 py-3 text-brand-700">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% reservas.forEach(function(r) { %>
+            <tr class="border-t border-brand-100 hover:bg-brand-50">
+              <td class="px-4 py-3">
+                <p class="font-semibold"><%= r.nome_cliente %></p>
+                <p class="text-xs text-gray-500"><%= r.email_cliente %></p>
+              </td>
+              <td class="px-4 py-3"><%= r.tipo === 'mesa' ? '🍽️ Mesa' : '📦 Encomenda' %></td>
+              <td class="px-4 py-3"><%= new Date(r.data_hora).toLocaleString('pt-PT') %></td>
+              <td class="px-4 py-3"><%= r.numero_pessoas || '—' %></td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-1 rounded-full text-xs font-semibold
+                  <%= r.status === 'pendente' ? 'bg-yellow-100 text-yellow-800' :
+                     r.status === 'confirmada' ? 'bg-blue-100 text-blue-800' :
+                     r.status === 'concluida' ? 'bg-green-100 text-green-800' :
+                     'bg-red-100 text-red-800' %>">
+                  <%= r.status.charAt(0).toUpperCase() + r.status.slice(1) %>
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <form action="/admin/reservations/<%= r.id %>/status?_method=PATCH" method="POST" class="inline-flex gap-1">
+                  <input type="hidden" name="_method" value="PATCH">
+                  <select name="status" class="text-xs border border-gray-300 rounded px-2 py-1">
+                    <option value="pendente" <%= r.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
+                    <option value="confirmada" <%= r.status === 'confirmada' ? 'selected' : '' %>>Confirmada</option>
+                    <option value="concluida" <%= r.status === 'concluida' ? 'selected' : '' %>>Concluída</option>
+                    <option value="cancelada" <%= r.status === 'cancelada' ? 'selected' : '' %>>Cancelada</option>
+                  </select>
+                  <button type="submit" class="bg-brand-600 text-white px-2 py-1 rounded text-xs hover:bg-brand-700">Atualizar</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="text-center py-12 text-gray-500">
+      <p class="text-xl">Nenhuma reserva encontrada.</p>
+    </div>
+  <% } %>
+</section>

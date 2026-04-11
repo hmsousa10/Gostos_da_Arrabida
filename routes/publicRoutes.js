@@ -1,0 +1,30 @@
+const express = require('express');
+const router = express.Router();
+const { body } = require('express-validator');
+const publicController = require('../controllers/publicController');
+
+// Página inicial
+router.get('/', publicController.index);
+
+// Ementa do dia
+router.get('/menu', publicController.menu);
+
+// Reserva — formulário
+router.get('/reservar', publicController.reservarForm);
+
+// Reserva — submissão
+router.post(
+  '/reservar',
+  [
+    body('nome').trim().notEmpty().withMessage('O nome é obrigatório.').escape(),
+    body('email').trim().isEmail().withMessage('Email inválido.').normalizeEmail(),
+    body('tipo').isIn(['mesa', 'encomenda']).withMessage('Tipo de reserva inválido.'),
+    body('data_hora').notEmpty().withMessage('A data/hora é obrigatória.'),
+    body('telefone').optional({ checkFalsy: true }).trim().escape(),
+    body('numero_pessoas').optional({ checkFalsy: true }).isInt({ min: 1, max: 50 }).withMessage('Número de pessoas inválido.'),
+    body('detalhes').optional({ checkFalsy: true }).trim().escape(),
+  ],
+  publicController.reservarSubmit,
+);
+
+module.exports = router;

@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int           @id @default(autoincrement())
+  nome          String
+  email         String        @unique
+  password_hash String
+  role          Role          @default(cliente)
+  createdAt     DateTime      @default(now())
+  reservations  Reservation[]
+}
+
+enum Role {
+  admin
+  funcionario
+  cliente
+}
+
+model Reservation {
+  id             Int               @id @default(autoincrement())
+  user_id        Int?
+  user           User?             @relation(fields: [user_id], references: [id])
+  nome_cliente   String
+  email_cliente  String
+  telefone       String?
+  tipo           TipoReservation
+  data_hora      DateTime
+  numero_pessoas Int?
+  detalhes       String?           @db.Text
+  status         StatusReservation @default(pendente)
+  createdAt      DateTime          @default(now())
+}
+
+enum TipoReservation {
+  mesa
+  encomenda
+}
+
+enum StatusReservation {
+  pendente
+  confirmada
+  concluida
+  cancelada
+}
+
+model DailyMenu {
+  id              Int      @id @default(autoincrement())
+  nome_prato      String
+  descricao       String   @db.Text
+  imagem_url      String?
+  categoria       String
+  preco           Decimal? @db.Decimal(5, 2)
+  data_disponivel DateTime @db.Date
+  ativo           Boolean  @default(true)
+  createdAt       DateTime @default(now())
+}

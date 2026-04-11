@@ -1,0 +1,9 @@
+node_modules/
+.env
+dist/
+coverage/
+*.log
+public/images/uploads/*
+!public/images/uploads/.gitkeep
+.DS_Store
+prisma/migrations/
