@@ -8,6 +8,16 @@ const crypto = require('crypto');
 const SALT_ROUNDS = 12;
 
 /**
+ * Converte um preço opcional para número seguro.
+ * Retorna null quando o valor não é fornecido ou é inválido.
+ */
+function parseOptionalPrice(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const parsed = Number.parseFloat(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
  * Dashboard do administrador
  */
 async function dashboard(req, res, next) {
@@ -314,7 +324,7 @@ async function criarProdutoStandard(req, res, next) {
         nome,
         descricao,
         categoria,
-        preco: preco ? parseFloat(preco) : null,
+        preco: parseOptionalPrice(preco),
         destaque: destaque === 'on',
         ativo: ativo === 'on',
         imagem_url: req.file ? `/images/uploads/${req.file.filename}` : null,
@@ -376,7 +386,7 @@ async function atualizarProdutoStandard(req, res, next) {
       nome,
       descricao,
       categoria,
-      preco: preco ? parseFloat(preco) : null,
+      preco: parseOptionalPrice(preco),
       destaque: destaque === 'on',
       ativo: ativo === 'on',
     };

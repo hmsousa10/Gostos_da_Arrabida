@@ -1,4 +1,13 @@
 <section class="max-w-6xl mx-auto px-4 py-10">
+  <%
+    // Formata preços de forma segura para suportar Decimal/string/number.
+    const formatPrice = function(price) {
+      if (price === null || price === undefined || price === '') return null;
+      const raw = typeof price === 'object' && typeof price.toString === 'function' ? price.toString() : price;
+      const parsed = Number.parseFloat(raw);
+      return Number.isFinite(parsed) ? parsed.toFixed(2) : null;
+    };
+  %>
   <div class="text-center mb-10">
     <h1 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">🛍️ A Nossa Montra</h1>
     <p class="text-brand-500 mt-2">Produtos fixos da padaria e pastelaria</p>
@@ -21,8 +30,9 @@
               <div class="p-5">
                 <h3 class="text-lg font-bold text-brand-800"><%= item.nome %></h3>
                 <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
-                <% if (item.preco) { %>
-                  <p class="text-brand-600 font-bold mt-3"><%= parseFloat(item.preco).toFixed(2) %> €</p>
+                <% const precoFormatado = formatPrice(item.preco); %>
+                <% if (precoFormatado) { %>
+                  <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
                 <% } %>
               </div>
             </div>
