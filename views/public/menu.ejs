@@ -1,58 +1,58 @@
-<section class="max-w-4xl mx-auto px-4 py-8">
-  <div class="text-center mb-8">
-    <h1 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">🍽️ Ementa do Dia</h1>
-    <p class="text-brand-500 mt-2"><%= dataHoje %></p>
-    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
-  </div>
+<section class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <h1 class="section-title">Ementa do Dia</h1>
+      <p class="section-subtitle"><%= dataHoje %></p>
+      <div class="accent-line"></div>
+    </div>
 
-  <% const categorias = Object.keys(menuAgrupado); %>
-  <% if (categorias.length > 0) { %>
-    <% categorias.forEach(function(categoria) { %>
-      <div class="mb-10">
-        <h2 class="text-2xl font-bold text-brand-700 mb-4 border-b-2 border-brand-300 pb-2">
-          <% if (categoria === 'Sopa') { %>🥣
-          <% } else if (categoria === 'Prato Principal') { %>🥘
-          <% } else if (categoria === 'Sobremesa') { %>🍰
-          <% } else if (categoria === 'Bebida') { %>🥤
-          <% } else { %>🍽️<% } %>
-          <%= categoria %>
-        </h2>
-        <div class="space-y-4">
-          <% menuAgrupado[categoria].forEach(function(item) { %>
-            <div class="bg-white rounded-xl shadow-sm p-4 flex items-start space-x-4 hover:shadow-md transition">
-              <% if (item.imagem_url) { %>
-                <img src="<%= item.imagem_url %>" alt="<%= item.nome_prato %>" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
-              <% } else { %>
-                <div class="w-20 h-20 rounded-lg bg-brand-100 flex items-center justify-center text-3xl flex-shrink-0">🍽️</div>
-              <% } %>
-              <div class="flex-grow">
-                <div class="flex justify-between items-start">
-                  <h3 class="text-lg font-bold text-brand-800"><%= item.nome_prato %></h3>
-                  <% if (item.preco) { %>
-                    <span class="text-brand-600 font-bold text-lg whitespace-nowrap ml-4"><%= parseFloat(item.preco).toFixed(2) %> €</span>
+    <% const categorias = Object.keys(menuAgrupado); %>
+    <% if (categorias.length > 0) { %>
+      <% categorias.forEach(function(categoria) { %>
+        <section class="category-block">
+          <h2 class="category-title">
+            <% if (categoria === 'Sopa') { %>🥣
+            <% } else if (categoria === 'Prato Principal') { %>🥘
+            <% } else if (categoria === 'Sobremesa') { %>🍰
+            <% } else if (categoria === 'Bebida') { %>🥤
+            <% } else { %>🍽️<% } %>
+            <%= categoria %>
+          </h2>
+
+          <div class="menu-list">
+            <% menuAgrupado[categoria].forEach(function(item) { %>
+              <article class="menu-card">
+                <div class="menu-thumb">
+                  <% if (item.imagem_url) { %>
+                    <img src="<%= item.imagem_url %>" alt="<%= item.nome_prato %>">
+                  <% } else { %>
+                    🍽️
                   <% } %>
                 </div>
-                <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
-              </div>
-            </div>
-          <% }); %>
-        </div>
+                <div class="menu-content">
+                  <div class="menu-heading">
+                    <h3 class="card-title" style="margin-top:0;"><%= item.nome_prato %></h3>
+                    <% if (item.preco) { %>
+                      <span class="menu-price"><%= parseFloat(item.preco).toFixed(2) %> €</span>
+                    <% } %>
+                  </div>
+                  <p class="card-description"><%= item.descricao %></p>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        </section>
+      <% }); %>
+    <% } else { %>
+      <div class="center-empty info-card">
+        <h2 class="section-title" style="font-size:1.5rem;">Ementa ainda não disponível</h2>
+        <p style="margin-top:0.5rem;">A ementa de hoje ainda não foi publicada. Volte mais tarde.</p>
+        <a href="/" class="cta-button" style="margin-top:1rem;">Voltar ao Início</a>
       </div>
-    <% }); %>
-  <% } else { %>
-    <div class="text-center py-16">
-      <div class="text-6xl mb-4">📋</div>
-      <h2 class="text-2xl text-gray-500 mb-2">Ementa ainda não disponível</h2>
-      <p class="text-gray-400">A ementa de hoje ainda não foi publicada. Volte mais tarde!</p>
-      <a href="/" class="inline-block mt-6 bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">
-        ← Voltar ao Início
-      </a>
-    </div>
-  <% } %>
+    <% } %>
 
-  <!-- Info do restaurante (visível em QR) -->
-  <div class="mt-12 bg-brand-100 rounded-xl p-6 text-center text-sm text-brand-600">
-    <p class="font-semibold">📍 Gostos d' Arrábida</p>
-    <p>Rua Fábrica da Lã 216 218, Vila Nova de Gaia · 📞 +351 22 403 6301</p>
+    <div class="section-header" style="margin-top:2rem;">
+      <p class="section-subtitle">📍 Gostos d' Arrábida · Rua Fábrica da Lã 216 218, Vila Nova de Gaia · 📞 +351 22 403 6301</p>
+    </div>
   </div>
 </section>

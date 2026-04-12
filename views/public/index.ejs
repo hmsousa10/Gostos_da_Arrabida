@@ -7,275 +7,214 @@
   };
 %>
 
-<!-- Secção Hero (Estabelecimento) -->
-<section class="max-w-7xl mx-auto px-4 py-12">
-  <div class="grid lg:grid-cols-2 gap-10 items-center">
-    <div>
-      <h1 class="text-4xl md:text-5xl font-bold text-brand-700 mb-4" style="font-family: 'Playfair Display', serif;">
-        Gostos d' Arrábida
-      </h1>
-      <p class="text-xl text-brand-500 mb-4">Pastelaria &amp; Restaurante</p>
-      <p class="text-gray-600 leading-relaxed mb-6">
-        Tradição, sabores do dia e os doces mais procurados, sempre com a qualidade de casa.
-      </p>
-      <div class="flex flex-wrap gap-3">
-        <a href="/menu" aria-label="Ver o menu diário com os pratos do dia" class="bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">Ver Menu do Dia</a>
-        <a href="/carta" aria-label="Ver a carta fixa com especialidades permanentes" class="bg-brand-100 text-brand-700 px-6 py-3 rounded-lg hover:bg-brand-200 transition">Ver Carta Fixa</a>
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-card">
+      <span class="hero-kicker">Sabor com identidade própria</span>
+      <h1 class="hero-title">Gostos d' Arrábida</h1>
+      <p class="hero-subtitle">Uma experiência de pastelaria e restauração criada com cuidado, elegância e sabor que fica na memória.</p>
+      <div class="hero-actions">
+        <a href="/reservar" class="cta-button" aria-label="Fazer uma reserva">Fazer Reserva</a>
+        <a href="/menu" class="outline-button" aria-label="Ver menu diário">Ver Menu de Hoje</a>
       </div>
     </div>
-    <div>
-      <!-- PLACEHOLDER: FOTO DA FACHADA DO ESTABELECIMENTO (substituir ficheiro em /public/images/fachada.jpg) -->
-      <img
-        src="/images/uploads/fachada.jpg"
-        alt="Fachada do estabelecimento Gostos d' Arrábida"
-        class="w-full h-80 md:h-96 object-cover rounded-2xl shadow-md"
-      >
+    <div class="hero-media">
+      <img src="/images/uploads/fachada.jpg" alt="Espaço Gostos d' Arrábida">
     </div>
   </div>
 </section>
 
-<!-- Secção 'Ementa de Hoje' -->
-<section class="max-w-7xl mx-auto px-4 py-14">
-  <div class="text-center mb-10">
-    <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Ementa de Hoje</h2>
-    <p class="text-brand-500 mt-2">Veja alguns pratos disponíveis hoje na nossa ementa diária.</p>
-    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
-  </div>
-
-  <% if (ementaHojeHome && ementaHojeHome.length > 0) { %>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <% ementaHojeHome.forEach(function(item) { %>
-        <article class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
-          <% if (item.imagem_url) { %>
-            <img src="<%= item.imagem_url %>" alt="<%= item.nome_prato %>" class="w-full h-44 object-cover">
-          <% } else { %>
-            <div class="w-full h-44 bg-brand-100 flex items-center justify-center text-5xl">🍽️</div>
-          <% } %>
-          <div class="p-5">
-            <span class="text-xs bg-brand-100 text-brand-700 px-2 py-1 rounded-full"><%= item.categoria %></span>
-            <h3 class="text-lg font-bold text-brand-800 mt-2"><%= item.nome_prato %></h3>
-            <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
-            <% const precoFormatado = formatPrice(item.preco); %>
-            <% if (precoFormatado) { %>
-              <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
-            <% } %>
-          </div>
-        </article>
-      <% }); %>
-    </div>
-    <div class="text-center mt-8">
-      <a href="/menu" class="inline-block bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">
-        Ver Ementa Completa do Dia
-      </a>
-    </div>
-  <% } else { %>
-    <div class="text-center py-10 bg-brand-50 rounded-xl">
-      <p class="text-gray-500 text-lg">A ementa de hoje ainda não está disponível. Volte mais tarde.</p>
-      <a href="/menu" class="inline-block mt-4 text-brand-700 font-semibold hover:underline">Ir para a página da ementa</a>
-    </div>
-  <% } %>
-</section>
-
-<!-- Secção 'Pratos Fixos em Destaque' -->
-<section class="bg-brand-100 py-14">
-  <div class="max-w-7xl mx-auto px-4">
-    <div class="text-center mb-10">
-      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Pratos Fixos em Destaque</h2>
-      <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
+<section class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Ementa de Hoje</h2>
+      <p class="section-subtitle">Pratos preparados para o dia, com frescura e conforto à mesa.</p>
+      <div class="accent-line"></div>
     </div>
 
-    <% if (pratosHome && pratosHome.length > 0) { %>
-      <div data-pratos-slider class="space-y-6">
-        <div class="grid md:grid-cols-3 gap-6">
-          <% pratosHome.forEach(function(prato, index) { %>
-          <article
-            class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition <%= index >= 3 ? 'hidden' : '' %>"
-            data-prato-slide
-          >
-            <% if (prato.imagem_url) { %>
-              <img src="<%= prato.imagem_url %>" alt="<%= prato.nome_prato %>" class="w-full h-44 object-cover">
-            <% } else { %>
-              <div class="w-full h-44 bg-brand-200 flex items-center justify-center text-5xl">🍽️</div>
-            <% } %>
-            <div class="p-5">
-              <span class="text-xs bg-brand-100 text-brand-700 px-2 py-1 rounded-full"><%= prato.categoria %></span>
-              <h3 class="text-lg font-bold text-brand-800 mt-2"><%= prato.nome_prato %></h3>
-              <p class="text-gray-600 text-sm mt-1"><%= prato.descricao %></p>
-              <% const precoFormatado = formatPrice(prato.preco); %>
+    <% if (ementaHojeHome && ementaHojeHome.length > 0) { %>
+      <div class="item-grid">
+        <% ementaHojeHome.forEach(function(item) { %>
+          <article class="item-card">
+            <div class="card-media">
+              <% if (item.imagem_url) { %>
+                <img src="<%= item.imagem_url %>" alt="<%= item.nome_prato %>">
+              <% } else { %>
+                🍽️
+              <% } %>
+            </div>
+            <div class="card-body">
+              <span class="card-tag"><%= item.categoria %></span>
+              <h3 class="card-title"><%= item.nome_prato %></h3>
+              <p class="card-description"><%= item.descricao %></p>
+              <% const precoFormatado = formatPrice(item.preco); %>
               <% if (precoFormatado) { %>
-                <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
+                <p class="card-price"><%= precoFormatado %> €</p>
               <% } %>
             </div>
           </article>
-          <% }); %>
-        </div>
-
-        <% if (pratosHome.length > 3) { %>
-          <div class="flex items-center justify-center gap-3">
-            <button type="button" data-pratos-prev class="px-4 py-2 rounded-lg border border-brand-300 text-brand-700 hover:bg-white transition disabled:opacity-50 disabled:cursor-not-allowed">
-              ← Anterior
-            </button>
-            <button type="button" data-pratos-next class="px-4 py-2 rounded-lg bg-brand-700 text-white hover:bg-brand-800 transition disabled:opacity-50 disabled:cursor-not-allowed">
-              Seguinte →
-            </button>
-          </div>
-        <% } %>
-
-        <div class="text-center">
-          <a
-            href="<%= pratosHomeOrigem || '/menu' %>"
-            class="inline-block bg-white text-brand-700 px-6 py-3 rounded-lg border border-brand-300 hover:bg-brand-50 transition"
-          >
-            Ver Todos os Pratos
-          </a>
-        </div>
+        <% }); %>
+      </div>
+      <div class="section-header" style="margin-top: 1.5rem;">
+        <a href="/menu" class="cta-button">Ver Ementa Completa</a>
       </div>
     <% } else { %>
-      <p class="text-center text-gray-500 text-lg">Ainda não existem pratos disponíveis para mostrar.</p>
+      <div class="center-empty info-card">
+        <p>A ementa de hoje ainda não está disponível. Volte em breve.</p>
+      </div>
     <% } %>
   </div>
 </section>
 
-<!-- Secção 'Confeitaria' -->
-<section class="max-w-7xl mx-auto px-4 py-14">
-  <div class="text-center mb-10">
-    <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Confeitaria</h2>
-    <p class="text-brand-500 mt-2">Uma seleção de bolinhos e clássicos de pastelaria para qualquer momento.</p>
-    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
-  </div>
+<section class="section-block highlight-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Pratos Fixos em Destaque</h2>
+      <div class="accent-line"></div>
+    </div>
 
-  <% if (confeitariaHome && confeitariaHome.length > 0) { %>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <% confeitariaHome.forEach(function(item) { %>
-        <article class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
-          <% if (item.imagem_url) { %>
-            <img src="<%= item.imagem_url %>" alt="<%= item.nome %>" class="w-full h-44 object-cover">
-          <% } else { %>
-            <div class="w-full h-44 bg-brand-100 flex items-center justify-center text-5xl">🧁</div>
-          <% } %>
-          <div class="p-5">
-            <h3 class="text-lg font-bold text-brand-800"><%= item.nome %></h3>
-            <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
-            <% const precoFormatado = formatPrice(item.preco); %>
-            <% if (precoFormatado) { %>
-              <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
-            <% } %>
+    <% if (pratosHome && pratosHome.length > 0) { %>
+      <div data-pratos-slider>
+        <div class="item-grid">
+          <% pratosHome.forEach(function(prato, index) { %>
+            <article class="item-card <%= index >= 3 ? 'hidden' : '' %>" data-prato-slide>
+              <div class="card-media">
+                <% if (prato.imagem_url) { %>
+                  <img src="<%= prato.imagem_url %>" alt="<%= prato.nome_prato %>">
+                <% } else { %>
+                  🍽️
+                <% } %>
+              </div>
+              <div class="card-body">
+                <span class="card-tag"><%= prato.categoria %></span>
+                <h3 class="card-title"><%= prato.nome_prato %></h3>
+                <p class="card-description"><%= prato.descricao %></p>
+                <% const precoFormatado = formatPrice(prato.preco); %>
+                <% if (precoFormatado) { %>
+                  <p class="card-price"><%= precoFormatado %> €</p>
+                <% } %>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+
+        <% if (pratosHome.length > 3) { %>
+          <div class="section-header" style="margin-top: 1.2rem;">
+            <button type="button" data-pratos-prev class="btn btn-outline">← Anterior</button>
+            <button type="button" data-pratos-next class="btn btn-primary">Seguinte →</button>
           </div>
-        </article>
-      <% }); %>
-    </div>
-    <div class="text-center mt-8">
-      <a href="/carta" class="inline-block bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">
-        Ver Toda a Confeitaria
-      </a>
-    </div>
-  <% } else { %>
-    <p class="text-center text-gray-500 text-lg">Ainda não existem produtos de confeitaria disponíveis.</p>
-  <% } %>
-</section>
+        <% } %>
 
-<!-- Secção 'As Nossas Sobremesas Fixas' -->
-<section class="max-w-7xl mx-auto px-4 py-14">
-  <div class="text-center mb-10">
-    <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">As Nossas Sobremesas Fixas</h2>
-    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
-  </div>
-
-  <% if (sobremesasDestaque && sobremesasDestaque.length > 0) { %>
-    <div class="grid md:grid-cols-3 gap-6">
-      <% sobremesasDestaque.forEach(function(item) { %>
-        <article class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
-          <% if (item.imagem_url) { %>
-            <img src="<%= item.imagem_url %>" alt="<%= item.nome %>" class="w-full h-44 object-cover">
-          <% } else { %>
-            <div class="w-full h-44 bg-brand-100 flex items-center justify-center text-5xl">🍰</div>
-          <% } %>
-          <div class="p-5">
-            <h3 class="text-lg font-bold text-brand-800"><%= item.nome %></h3>
-            <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
-            <% const precoFormatado = formatPrice(item.preco); %>
-            <% if (precoFormatado) { %>
-              <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
-            <% } %>
-          </div>
-        </article>
-      <% }); %>
-    </div>
-  <% } else { %>
-    <p class="text-center text-gray-500 text-lg">Ainda não existem sobremesas em destaque.</p>
-  <% } %>
-</section>
-
-<!-- Secção 'Bolos Personalizados' -->
-<section class="bg-brand-100 py-14">
-  <div class="max-w-7xl mx-auto px-4">
-    <div class="bg-white rounded-2xl p-8 md:p-10 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-6">
-      <div>
-        <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">🎂 Bolos por Encomenda</h2>
-        <p class="mt-3 text-gray-600 max-w-2xl">
-          Quer um bolo para aniversário ou ocasião especial? Envie o seu pedido com as informações essenciais.
-          Após recebermos, entraremos em contacto para confirmar tudo consigo.
-        </p>
+        <div class="section-header" style="margin-top: 1.2rem;">
+          <a href="<%= pratosHomeOrigem || '/menu' %>" class="outline-button">Ver Todos os Pratos</a>
+        </div>
       </div>
-      <a
-        href="/bolos"
-        class="inline-block bg-brand-700 text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-800 transition whitespace-nowrap"
-      >
-        Pedir Bolo Personalizado
-      </a>
+    <% } else { %>
+      <div class="center-empty info-card">
+        <p>Ainda não existem pratos disponíveis para mostrar.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Confeitaria</h2>
+      <p class="section-subtitle">Clássicos da casa e novidades pensadas para surpreender.</p>
+      <div class="accent-line"></div>
+    </div>
+
+    <% if (confeitariaHome && confeitariaHome.length > 0) { %>
+      <div class="item-grid">
+        <% confeitariaHome.forEach(function(item) { %>
+          <article class="item-card">
+            <div class="card-media">
+              <% if (item.imagem_url) { %>
+                <img src="<%= item.imagem_url %>" alt="<%= item.nome %>">
+              <% } else { %>
+                🧁
+              <% } %>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title"><%= item.nome %></h3>
+              <p class="card-description"><%= item.descricao %></p>
+              <% const precoFormatado = formatPrice(item.preco); %>
+              <% if (precoFormatado) { %>
+                <p class="card-price"><%= precoFormatado %> €</p>
+              <% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+      <div class="section-header" style="margin-top: 1.5rem;">
+        <a href="/carta" class="cta-button">Ver Toda a Confeitaria</a>
+      </div>
+    <% } else { %>
+      <div class="center-empty info-card">
+        <p>Ainda não existem produtos de confeitaria disponíveis.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">As Nossas Sobremesas Fixas</h2>
+      <div class="accent-line"></div>
+    </div>
+
+    <% if (sobremesasDestaque && sobremesasDestaque.length > 0) { %>
+      <div class="item-grid">
+        <% sobremesasDestaque.forEach(function(item) { %>
+          <article class="item-card">
+            <div class="card-media">
+              <% if (item.imagem_url) { %>
+                <img src="<%= item.imagem_url %>" alt="<%= item.nome %>">
+              <% } else { %>
+                🍰
+              <% } %>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title"><%= item.nome %></h3>
+              <p class="card-description"><%= item.descricao %></p>
+              <% const precoFormatado = formatPrice(item.preco); %>
+              <% if (precoFormatado) { %>
+                <p class="card-price"><%= precoFormatado %> €</p>
+              <% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="center-empty info-card">
+        <p>Ainda não existem sobremesas em destaque.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section-block highlight-section">
+  <div class="container">
+    <div class="highlight-panel">
+      <h2 class="section-title">🎂 Bolos por Encomenda</h2>
+      <p>Quer um bolo único para uma ocasião especial? Diga-nos a sua ideia e criamos algo mesmo à sua medida.</p>
+      <div>
+        <a href="/bolos" class="cta-button">Pedir Bolo Personalizado</a>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- Secção 'Testemunhos' -->
-<section class="bg-brand-100 py-14">
-  <div class="max-w-7xl mx-auto px-4">
-    <div class="text-center mb-10">
-      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Testemunhos</h2>
-      <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
+<section class="section-block">
+  <div class="container">
+    <div class="highlight-panel" style="text-align:center;">
+      <h2 class="section-title">Reserve a Sua Mesa</h2>
+      <p>Para almoço, jantar ou momentos especiais, prepare a sua visita com antecedência.</p>
+      <div>
+        <a href="/reservar" class="cta-button">Fazer Reserva</a>
+      </div>
     </div>
-
-    <div class="grid md:grid-cols-3 gap-6">
-      <article class="bg-white rounded-xl shadow-sm p-6">
-        <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center mb-3" aria-hidden="true">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-4.418 0-8 2.239-8 5v1h16v-1c0-2.761-3.582-5-8-5z"/></svg>
-        </div>
-        <p class="text-gray-600 leading-relaxed">“Ambiente acolhedor, atendimento excelente e pastelaria sempre fresca. Voltamos todas as semanas.”</p>
-        <p class="mt-4 font-semibold text-brand-700">— Cliente habitual</p>
-      </article>
-
-      <article class="bg-white rounded-xl shadow-sm p-6">
-        <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center mb-3" aria-hidden="true">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-4.418 0-8 2.239-8 5v1h16v-1c0-2.761-3.582-5-8-5z"/></svg>
-        </div>
-        <p class="text-gray-600 leading-relaxed">“Os pratos do dia têm sabor caseiro e ótima relação qualidade-preço. Recomendo sem hesitar.”</p>
-        <p class="mt-4 font-semibold text-brand-700">— Visitante</p>
-      </article>
-
-      <article class="bg-white rounded-xl shadow-sm p-6">
-        <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center mb-3" aria-hidden="true">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-4.418 0-8 2.239-8 5v1h16v-1c0-2.761-3.582-5-8-5z"/></svg>
-        </div>
-        <p class="text-gray-600 leading-relaxed">“Fizemos reserva para grupo e correu tudo impecável, desde a organização até ao serviço.”</p>
-        <p class="mt-4 font-semibold text-brand-700">— Cliente de grupo</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- Secção 'Reservas' -->
-<section class="max-w-7xl mx-auto px-4 py-14">
-  <div class="bg-brand-700 rounded-2xl p-8 md:p-10 text-white text-center">
-    <h2 class="text-3xl font-bold" style="font-family: 'Playfair Display', serif;">Reserve a Sua Mesa</h2>
-    <p class="mt-3 text-brand-100 max-w-2xl mx-auto">
-      Garanta o seu lugar no Gostos d' Arrábida para almoço, jantar ou ocasiões especiais.
-    </p>
-    <a
-      href="/reservar"
-      aria-label="Fazer reserva na página de reservas"
-      class="inline-block mt-6 bg-white text-brand-700 px-6 py-3 rounded-lg font-semibold hover:bg-brand-100 transition"
-    >
-      Fazer Reserva
-    </a>
   </div>
 </section>

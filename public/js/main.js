@@ -8,19 +8,18 @@ document.addEventListener('DOMContentLoaded', function () {
   if (mobileMenuBtn && mobileMenu) {
     mobileMenuBtn.addEventListener('click', function () {
       mobileMenu.classList.toggle('hidden');
+      const isExpanded = !mobileMenu.classList.contains('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', String(isExpanded));
     });
   }
 
   // Auto-fechar flash messages após 5 segundos
-  const flashMessages = document.querySelectorAll('[class*="bg-green-100"], [class*="bg-red-100"]');
+  const flashMessages = document.querySelectorAll('.flash-message');
   flashMessages.forEach(function (msg) {
-    if (msg.closest('main') || msg.closest('.max-w-4xl')) {
-      setTimeout(function () {
-        msg.style.transition = 'opacity 0.5s';
-        msg.style.opacity = '0';
-        setTimeout(function () { msg.remove(); }, 500);
-      }, 5000);
-    }
+    setTimeout(function () {
+      msg.style.opacity = '0';
+      setTimeout(function () { msg.remove(); }, 300);
+    }, 5000);
   });
 
   // Slider de pratos na página inicial (3 por vez)
