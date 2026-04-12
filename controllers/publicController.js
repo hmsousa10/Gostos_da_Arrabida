@@ -1,6 +1,8 @@
 const prisma = require('../config/database');
 const { validationResult } = require('express-validator');
 const { enviarConfirmacaoReserva } = require('../config/email');
+const path = require('path');
+const MAX_HOMEPAGE_MENU_ITEMS = 6;
 
 /**
  * Página inicial (Landing Page)
@@ -16,6 +18,9 @@ async function index(req, res, next) {
       prisma.dailyMenu.findMany({
         where: {
           ativo: true,
+          categoria: {
+            not: 'Sobremesa',
+          },
           data_disponivel: {
             gte: hoje,
             lt: amanha,
@@ -53,10 +58,13 @@ async function index(req, res, next) {
       }))
       : pratosDoDia;
 
+    const ementaHojeHome = pratosDoDia.slice(0, MAX_HOMEPAGE_MENU_ITEMS);
+
     res.render('public/index', {
       title: "Gostos d' Arrábida — Pastelaria & Restaurante",
       pratosHome,
       pratosHomeOrigem: usarPratosFixos ? '/carta' : '/menu',
+      ementaHojeHome,
       sobremesasDestaque,
     });
   } catch (error) {
@@ -77,6 +85,9 @@ async function menu(req, res, next) {
     const items = await prisma.dailyMenu.findMany({
       where: {
         ativo: true,
+        categoria: {
+          not: 'Sobremesa',
+        },
         data_disponivel: {
           gte: hoje,
           lt: amanha,
@@ -222,4 +233,96 @@ async function reservarSubmit(req, res, next) {
   }
 }
 
-module.exports = { index, menu, produtos, carta, reservarForm, reservarSubmit };
+/**
+ * Formulário de pedido de bolo personalizado (GET)
+ */
+async function boloForm(req, res) {
+  res.render('public/bolos', {
+    title: 'Bolos Personalizados',
+    errors: [],
+    formData: {},
+  });
+}
+
+/**
+ * Processar pedido de bolo personalizado (POST)
+ */
+async function boloSubmit(req, res, next) {
+  try {
+    const errors = validationResult(req);
+    const validationErrors = errors.array();
+
+    if (!req.file) {
+      validationErrors.push({ msg: 'A imagem de referência do bolo é obrigatória.' });
+    }
+
+    if (validationErrors.length > 0) {
+      return res.status(400).render('public/bolos', {
+        title: 'Bolos Personalizados',
+        errors: validationErrors,
+        formData: req.body,
+      });
+    }
+
+    const {
+      nome,
+      email,
+      telefone,
+      data_hora,
+      tipo_evento,
+      sabor_preferido,
+      numero_pessoas,
+      detalhes,
+    } = req.body;
+
+    const safeFilename = path.basename(req.file.filename);
+    if (!/^[a-f0-9-]+\.(jpe?g|png|webp)$/i.test(safeFilename)) {
+      return res.status(400).render('public/bolos', {
+        title: 'Bolos Personalizados',
+        errors: [{ msg: 'Nome de ficheiro inválido para imagem de referência.' }],
+        formData: req.body,
+      });
+    }
+    const imagemReferencia = `/images/uploads/${safeFilename}`;
+    const detalhesPedido = JSON.stringify({
+      origem: 'pedido_bolo',
+      tipo_evento: tipo_evento || 'Não indicado',
+      sabor_preferido: sabor_preferido || 'Não indicado',
+      numero_pessoas_aprox: numero_pessoas || 'Não indicado',
+      detalhes_adicionais: detalhes || 'Sem detalhes adicionais',
+      imagem_referencia: imagemReferencia,
+    });
+
+    await prisma.reservation.create({
+      data: {
+        nome_cliente: nome,
+        email_cliente: email,
+        telefone: telefone || null,
+        tipo: 'encomenda',
+        data_hora: new Date(data_hora),
+        numero_pessoas: numero_pessoas ? parseInt(numero_pessoas) : null,
+        detalhes: detalhesPedido,
+        user_id: req.session.userId || null,
+      },
+    });
+
+    req.session.flash = {
+      type: 'success',
+      message: 'Pedido de bolo enviado com sucesso! A equipa da Gostos d’ Arrábida irá entrar em contacto consigo em breve.',
+    };
+    return res.redirect('/bolos');
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  index,
+  menu,
+  produtos,
+  carta,
+  reservarForm,
+  reservarSubmit,
+  boloForm,
+  boloSubmit,
+};

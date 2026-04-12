@@ -11,6 +11,7 @@
       <div class="hidden md:flex items-center space-x-6">
         <a href="/" class="text-brand-200 hover:text-white transition">Início</a>
         <a href="/menu" class="text-brand-200 hover:text-white transition">Ementa</a>
+        <a href="/bolos" class="text-brand-200 hover:text-white transition">Bolos</a>
         <a href="/reservar" class="text-brand-200 hover:text-white transition">Reservar</a>
         <% if (typeof currentUser !== 'undefined' && currentUser) { %>
           <% if (currentUser.role === 'admin') { %>
@@ -38,6 +39,7 @@
     <div id="mobile-menu" class="hidden md:hidden pb-4">
       <a href="/" class="block py-2 text-brand-200 hover:text-white">Início</a>
       <a href="/menu" class="block py-2 text-brand-200 hover:text-white">Ementa</a>
+      <a href="/bolos" class="block py-2 text-brand-200 hover:text-white">Bolos</a>
       <a href="/reservar" class="block py-2 text-brand-200 hover:text-white">Reservar</a>
       <% if (typeof currentUser !== 'undefined' && currentUser) { %>
         <% if (currentUser.role === 'admin') { %>
