@@ -661,6 +661,37 @@ img {
 /* ADMIN PANEL (utility compatibility + professional style) */
 .admin-panel {
   position: relative;
+  width: min(1120px, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: 2rem;
+}
+
+.admin-panel.max-w-2xl {
+  max-width: 42rem;
+}
+
+.admin-panel.max-w-3xl {
+  max-width: 48rem;
+}
+
+.admin-panel.max-w-7xl {
+  max-width: 80rem;
+}
+
+.admin-panel.max-w-xs {
+  max-width: 20rem;
+}
+
+.admin-panel.px-4 {
+  padding-inline: 1rem;
+}
+
+.admin-panel.py-8 {
+  padding-block: 2rem;
+}
+
+.admin-panel.py-12 {
+  padding-block: 3rem;
 }
 
 .admin-panel::before {
@@ -720,6 +751,10 @@ img {
   font-size: 1.25rem;
 }
 
+.admin-panel .text-2xl {
+  font-size: 1.5rem;
+}
+
 .admin-panel .text-3xl {
   font-size: clamp(1.8rem, 2.9vw, 2.25rem);
 }
@@ -748,6 +783,10 @@ img {
   color: var(--color-primary-deep);
 }
 
+.admin-panel .text-brand-800 {
+  color: #5c261c;
+}
+
 .admin-panel .text-gray-400 {
   color: #8b8b8b;
 }
@@ -760,6 +799,10 @@ img {
   color: #4b5563;
 }
 
+.admin-panel .text-gray-700 {
+  color: #374151;
+}
+
 .admin-panel .text-red-600 {
   color: #dc2626;
 }
@@ -768,12 +811,24 @@ img {
   color: #b91c1c;
 }
 
+.admin-panel .text-yellow-700 {
+  color: #a16207;
+}
+
 .admin-panel .text-yellow-600 {
   color: #ca8a04;
 }
 
 .admin-panel .text-green-600 {
   color: #16a34a;
+}
+
+.admin-panel .text-blue-700 {
+  color: #1d4ed8;
+}
+
+.admin-panel .text-green-700 {
+  color: #15803d;
 }
 
 .admin-panel .bg-brand-50 {
@@ -800,8 +855,24 @@ img {
   background: #f3f4f6;
 }
 
+.admin-panel .bg-gray-200 {
+  background: #e5e7eb;
+}
+
+.admin-panel .bg-yellow-50 {
+  background: #fefce8;
+}
+
 .admin-panel .bg-red-50 {
   background: #fef2f2;
+}
+
+.admin-panel .bg-blue-50 {
+  background: #eff6ff;
+}
+
+.admin-panel .bg-green-50 {
+  background: #f0fdf4;
 }
 
 .admin-panel .bg-yellow-100 {
@@ -830,6 +901,14 @@ img {
 
 .admin-panel .bg-red-100 {
   background: #fee2e2;
+}
+
+.admin-panel .bg-blue-500 {
+  background: #3b82f6;
+}
+
+.admin-panel .bg-green-500 {
+  background: #22c55e;
 }
 
 .admin-panel .text-red-800 {
@@ -879,6 +958,30 @@ img {
 
 .admin-panel .border-green-400 {
   border-color: #4ade80;
+}
+
+.admin-panel .border-yellow-100 {
+  border-color: #fef08a;
+}
+
+.admin-panel .border-blue-100 {
+  border-color: #bfdbfe;
+}
+
+.admin-panel .border-green-100 {
+  border-color: #bbf7d0;
+}
+
+.admin-panel .border-red-100 {
+  border-color: #fecaca;
+}
+
+.admin-panel .border-blue-400 {
+  border-color: #60a5fa;
+}
+
+.admin-panel .border-red-400 {
+  border-color: #f87171;
 }
 
 .admin-panel .border-gray-300 {
@@ -988,6 +1091,10 @@ img {
   align-items: center;
 }
 
+.admin-panel .items-start {
+  align-items: flex-start;
+}
+
 .admin-panel .items-end {
   align-items: flex-end;
 }
@@ -1017,7 +1124,9 @@ img {
 .admin-panel .gap-3 { gap: 0.75rem; }
 .admin-panel .gap-4 { gap: 1rem; }
 .admin-panel .gap-6 { gap: 1.5rem; }
+.admin-panel .space-y-3 > * + * { margin-top: 0.75rem; }
 .admin-panel .space-y-5 > * + * { margin-top: 1.25rem; }
+.admin-panel .space-y-8 > * + * { margin-top: 2rem; }
 .admin-panel .space-x-2 > * + * { margin-left: 0.5rem; }
 
 .admin-panel .rounded {
@@ -1030,6 +1139,10 @@ img {
 
 .admin-panel .overflow-x-auto {
   overflow-x: auto;
+}
+
+.admin-panel .overflow-y-auto {
+  overflow-y: auto;
 }
 
 .admin-panel .object-cover {
@@ -1046,6 +1159,18 @@ img {
 
 .admin-panel .whitespace-pre-line {
   white-space: pre-line;
+}
+
+.admin-panel .italic {
+  font-style: italic;
+}
+
+.admin-panel .uppercase {
+  text-transform: uppercase;
+}
+
+.admin-panel .font-normal {
+  font-weight: 400;
 }
 
 .admin-panel .outline-none {
@@ -1071,6 +1196,14 @@ img {
 
 .admin-panel .hover\:bg-brand-500:hover {
   background: #a6563e;
+}
+
+.admin-panel .hover\:bg-blue-600:hover {
+  background: #2563eb;
+}
+
+.admin-panel .hover\:bg-green-600:hover {
+  background: #16a34a;
 }
 
 .admin-panel .hover\:bg-brand-700:hover {
@@ -1100,6 +1233,18 @@ img {
   vertical-align: top;
 }
 
+.admin-panel .h-2\.5 {
+  height: 0.625rem;
+}
+
+.admin-panel .max-h-56 {
+  max-height: 14rem;
+}
+
+.admin-panel .pr-1 {
+  padding-right: 0.25rem;
+}
+
 @media (min-width: 768px) {
   .admin-panel .md\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1117,6 +1262,10 @@ img {
 @media (min-width: 1024px) {
   .admin-panel .lg\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .admin-panel .lg\:grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
