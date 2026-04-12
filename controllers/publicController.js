@@ -14,7 +14,7 @@ async function index(req, res, next) {
     const amanha = new Date(hoje);
     amanha.setDate(amanha.getDate() + 1);
 
-    const [pratosDoDia, pratosFixos, sobremesasDestaque] = await Promise.all([
+    const [pratosDoDia, pratosFixos, sobremesasDestaque, confeitariaHome] = await Promise.all([
       prisma.dailyMenu.findMany({
         where: {
           ativo: true,
@@ -45,6 +45,14 @@ async function index(req, res, next) {
         take: 3,
         orderBy: [{ nome: 'asc' }],
       }),
+      prisma.standardProduct.findMany({
+        where: {
+          ativo: true,
+          categoria: 'PastelariaTradicional',
+        },
+        take: 6,
+        orderBy: [{ destaque: 'desc' }, { nome: 'asc' }],
+      }),
     ]);
 
     const usarPratosFixos = pratosFixos.length > 0;
@@ -66,6 +74,7 @@ async function index(req, res, next) {
       pratosHomeOrigem: usarPratosFixos ? '/carta' : '/menu',
       ementaHojeHome,
       sobremesasDestaque,
+      confeitariaHome,
     });
   } catch (error) {
     next(error);
@@ -252,10 +261,6 @@ async function boloSubmit(req, res, next) {
     const errors = validationResult(req);
     const validationErrors = errors.array();
 
-    if (!req.file) {
-      validationErrors.push({ msg: 'A imagem de referência do bolo é obrigatória.' });
-    }
-
     if (validationErrors.length > 0) {
       return res.status(400).render('public/bolos', {
         title: 'Bolos Personalizados',
@@ -275,15 +280,18 @@ async function boloSubmit(req, res, next) {
       detalhes,
     } = req.body;
 
-    const safeFilename = path.basename(req.file.filename);
-    if (!/^[a-f0-9-]+\.(jpe?g|png|webp)$/i.test(safeFilename)) {
-      return res.status(400).render('public/bolos', {
-        title: 'Bolos Personalizados',
-        errors: [{ msg: 'Nome de ficheiro inválido para imagem de referência.' }],
-        formData: req.body,
-      });
+    let imagemReferencia = null;
+    if (req.file) {
+      const safeFilename = path.basename(req.file.filename);
+      if (!/^[a-f0-9-]+\.(jpe?g|png|webp)$/i.test(safeFilename)) {
+        return res.status(400).render('public/bolos', {
+          title: 'Bolos Personalizados',
+          errors: [{ msg: 'Nome de ficheiro inválido para imagem de referência.' }],
+          formData: req.body,
+        });
+      }
+      imagemReferencia = `/images/uploads/${safeFilename}`;
     }
-    const imagemReferencia = `/images/uploads/${safeFilename}`;
     const detalhesPedido = JSON.stringify({
       origem: 'pedido_bolo',
       tipo_evento: tipo_evento || 'Não indicado',
