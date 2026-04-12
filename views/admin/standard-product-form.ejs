@@ -25,8 +25,13 @@
     </div>
   <% } %>
 
+  <%
+    const formAction = produto
+      ? '/admin/standard-products/' + produto.id + '?_method=PUT&_csrf=' + encodeURIComponent(csrfToken)
+      : '/admin/standard-products?_csrf=' + encodeURIComponent(csrfToken);
+  %>
   <form
-    action="<%= produto ? '/admin/standard-products/' + produto.id + '?_method=PUT' : '/admin/standard-products' %>"
+    action="<%= formAction %>"
     method="POST"
     enctype="multipart/form-data"
     class="bg-white rounded-xl shadow-sm p-6 space-y-5"

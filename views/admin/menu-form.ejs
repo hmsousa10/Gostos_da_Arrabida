@@ -13,7 +13,12 @@
     </div>
   <% } %>
 
-  <form action="<%= prato ? '/admin/menu/' + prato.id + '?_method=PUT' : '/admin/menu' %>"
+  <%
+    const formAction = prato
+      ? '/admin/menu/' + prato.id + '?_method=PUT&_csrf=' + encodeURIComponent(csrfToken)
+      : '/admin/menu?_csrf=' + encodeURIComponent(csrfToken);
+  %>
+  <form action="<%= formAction %>"
         method="POST" enctype="multipart/form-data"
         class="bg-white rounded-xl shadow-md p-6 space-y-5">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
