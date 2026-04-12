@@ -44,7 +44,7 @@ router.post(
   [
     body('nome').trim().notEmpty().withMessage('O nome é obrigatório.').escape(),
     body('email').trim().isEmail().withMessage('Email inválido.').normalizeEmail(),
-    body('data_hora').notEmpty().withMessage('A data de entrega é obrigatória.'),
+    body('data_hora').notEmpty().withMessage('A data pretendida é obrigatória.'),
     body('tipo_evento').trim().notEmpty().withMessage('O tipo de evento é obrigatório.').escape(),
     body('sabor_preferido').trim().notEmpty().withMessage('O sabor preferido é obrigatório.').escape(),
     body('telefone').optional({ checkFalsy: true }).trim().escape(),

@@ -1,6 +1,8 @@
 const prisma = require('../config/database');
 const { validationResult } = require('express-validator');
 const { enviarConfirmacaoReserva } = require('../config/email');
+const path = require('path');
+const MAX_HOMEPAGE_MENU_ITEMS = 6;
 
 /**
  * Página inicial (Landing Page)
@@ -56,7 +58,7 @@ async function index(req, res, next) {
       }))
       : pratosDoDia;
 
-    const ementaHojeHome = pratosDoDia.slice(0, 6);
+    const ementaHojeHome = pratosDoDia.slice(0, MAX_HOMEPAGE_MENU_ITEMS);
 
     res.render('public/index', {
       title: "Gostos d' Arrábida — Pastelaria & Restaurante",
@@ -273,15 +275,23 @@ async function boloSubmit(req, res, next) {
       detalhes,
     } = req.body;
 
-    const imagemReferencia = `/images/uploads/${req.file.filename}`;
-    const detalhesPedido = [
-      'Pedido de bolo personalizado',
-      `Tipo de evento: ${tipo_evento || 'Não indicado'}`,
-      `Sabor preferido: ${sabor_preferido || 'Não indicado'}`,
-      `Nº de pessoas aproximado: ${numero_pessoas || 'Não indicado'}`,
-      `Detalhes adicionais: ${detalhes || 'Sem detalhes adicionais'}`,
-      `Imagem de referência: ${imagemReferencia}`,
-    ].join('\n');
+    const safeFilename = path.basename(req.file.filename);
+    if (!/^[a-f0-9-]+\.(jpe?g|png|webp)$/i.test(safeFilename)) {
+      return res.status(400).render('public/bolos', {
+        title: 'Bolos Personalizados',
+        errors: [{ msg: 'Nome de ficheiro inválido para imagem de referência.' }],
+        formData: req.body,
+      });
+    }
+    const imagemReferencia = `/images/uploads/${safeFilename}`;
+    const detalhesPedido = JSON.stringify({
+      origem: 'pedido_bolo',
+      tipo_evento: tipo_evento || 'Não indicado',
+      sabor_preferido: sabor_preferido || 'Não indicado',
+      numero_pessoas_aprox: numero_pessoas || 'Não indicado',
+      detalhes_adicionais: detalhes || 'Sem detalhes adicionais',
+      imagem_referencia: imagemReferencia,
+    });
 
     await prisma.reservation.create({
       data: {
