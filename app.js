@@ -74,8 +74,15 @@ app.use((req, res, next) => {
 // Middleware de validação CSRF para pedidos POST/PUT/PATCH/DELETE
 app.use((req, res, next) => {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
-    const token = req.body._csrf || req.headers['x-csrf-token'];
-    if (!token || token !== req.session.csrfToken) {
+    const tokenFromBody = typeof req.body?._csrf === 'string' ? req.body._csrf : null;
+    const headerToken = req.headers['x-csrf-token'];
+    const tokenFromHeader = Array.isArray(headerToken) ? headerToken[0] : headerToken;
+    const tokenFromMultipartQuery = req.is('multipart/form-data') && typeof req.query._csrf === 'string'
+      ? req.query._csrf
+      : null;
+    const token = tokenFromBody || tokenFromHeader || tokenFromMultipartQuery;
+
+    if (!req.session?.csrfToken || token !== req.session.csrfToken) {
       return res.status(403).render('public/error', {
         title: 'Erro de Segurança',
         message: 'Token CSRF inválido. Por favor, tente novamente.',

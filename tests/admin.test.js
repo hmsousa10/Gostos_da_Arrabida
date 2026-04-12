@@ -177,6 +177,40 @@ describe('Rotas de Administração', () => {
       expect(res.headers.location).toBe('/admin/menu');
     });
 
+    it('deve criar prato com multipart/form-data e token CSRF na query', async () => {
+      prisma.dailyMenu.create.mockResolvedValue({ id: 1 });
+
+      const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
+      const res = await agent
+        .post(`/admin/menu?_csrf=${encodeURIComponent(csrfToken)}`)
+        .field('nome_prato', 'Sopa multipart')
+        .field('descricao', 'Descrição multipart')
+        .field('categoria', 'Sopa')
+        .field('data_disponivel', '2026-12-25')
+        .field('preco', '3.50');
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/admin/menu');
+    });
+
+    it('deve atualizar prato com multipart/form-data e method override sem erro de CSRF', async () => {
+      prisma.dailyMenu.update.mockResolvedValue({ id: 1 });
+
+      const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
+      const res = await agent
+        .post(`/admin/menu/1?_method=PUT&_csrf=${encodeURIComponent(csrfToken)}`)
+        .field('nome_prato', 'Prato editado')
+        .field('descricao', 'Descrição editada')
+        .field('categoria', 'Prato Principal')
+        .field('data_disponivel', '2026-12-26')
+        .field('preco', '9.90');
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/admin/menu');
+    });
+
     it('deve retornar erro ao criar prato sem nome', async () => {
       const agent = await authenticatedAgent();
       const csrfToken = await getCsrfToken(agent);
@@ -286,6 +320,24 @@ describe('Rotas de Administração', () => {
           ativo: 'on',
           destaque: 'on',
         });
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/admin/standard-products');
+    });
+
+    it('deve criar produto standard com multipart/form-data e token CSRF na query', async () => {
+      prisma.standardProduct.create.mockResolvedValue({ id: 1 });
+
+      const agent = await authenticatedAgent();
+      const csrfToken = await getCsrfToken(agent);
+      const res = await agent
+        .post(`/admin/standard-products?_csrf=${encodeURIComponent(csrfToken)}`)
+        .field('nome', 'Produto Multipart')
+        .field('descricao', 'Descrição multipart')
+        .field('categoria', 'Padaria')
+        .field('preco', '2.10')
+        .field('ativo', 'on')
+        .field('destaque', 'on');
 
       expect(res.status).toBe(302);
       expect(res.headers.location).toBe('/admin/standard-products');
