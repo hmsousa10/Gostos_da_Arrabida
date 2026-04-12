@@ -22,4 +22,39 @@ document.addEventListener('DOMContentLoaded', function () {
       }, 5000);
     }
   });
+
+  // Slider de pratos na página inicial (3 por vez)
+  const pratosSlider = document.querySelector('[data-pratos-slider]');
+  if (pratosSlider) {
+    const pratoCards = Array.from(pratosSlider.querySelectorAll('[data-prato-slide]'));
+    const prevButton = pratosSlider.querySelector('[data-pratos-prev]');
+    const nextButton = pratosSlider.querySelector('[data-pratos-next]');
+    const itemsPorPagina = 3;
+    const totalPaginas = Math.ceil(pratoCards.length / itemsPorPagina);
+    let paginaAtual = 0;
+
+    const updateSlider = function () {
+      pratoCards.forEach(function (card, index) {
+        const inicio = paginaAtual * itemsPorPagina;
+        const fim = inicio + itemsPorPagina;
+        card.classList.toggle('hidden', index < inicio || index >= fim);
+      });
+
+      if (prevButton) prevButton.disabled = paginaAtual === 0;
+      if (nextButton) nextButton.disabled = paginaAtual >= totalPaginas - 1;
+    };
+
+    if (prevButton && nextButton && totalPaginas > 1) {
+      prevButton.addEventListener('click', function () {
+        paginaAtual = Math.max(paginaAtual - 1, 0);
+        updateSlider();
+      });
+      nextButton.addEventListener('click', function () {
+        paginaAtual = Math.min(paginaAtual + 1, totalPaginas - 1);
+        updateSlider();
+      });
+    }
+
+    updateSlider();
+  }
 });

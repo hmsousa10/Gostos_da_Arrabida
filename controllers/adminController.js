@@ -139,20 +139,38 @@ async function criarPrato(req, res, next) {
       });
     }
 
-    const { nome_prato, descricao, categoria, preco, data_disponivel } = req.body;
+    const { tipo_prato, nome_prato, descricao, categoria, preco, data_disponivel } = req.body;
+    const imagemUrl = req.file ? `/images/uploads/${req.file.filename}` : null;
+    const precoNormalizado = parseOptionalPrice(preco);
+
+    if (tipo_prato === 'sempre') {
+      await prisma.standardProduct.create({
+        data: {
+          nome: nome_prato,
+          descricao,
+          categoria: 'PratoFixo',
+          preco: precoNormalizado,
+          destaque: false,
+          ativo: true,
+          imagem_url: imagemUrl,
+        },
+      });
+      req.session.flash = { type: 'success', message: 'Prato fixo (sempre disponível) adicionado com sucesso!' };
+      return res.redirect('/admin/standard-products');
+    }
 
     await prisma.dailyMenu.create({
       data: {
         nome_prato,
         descricao,
         categoria,
-        preco: preco ? parseFloat(preco) : null,
+        preco: precoNormalizado,
         data_disponivel: new Date(data_disponivel),
-        imagem_url: req.file ? `/images/uploads/${req.file.filename}` : null,
+        imagem_url: imagemUrl,
       },
     });
 
-    req.session.flash = { type: 'success', message: 'Prato adicionado com sucesso!' };
+    req.session.flash = { type: 'success', message: 'Prato do dia adicionado com sucesso!' };
     return res.redirect('/admin/menu');
   } catch (error) {
     next(error);
