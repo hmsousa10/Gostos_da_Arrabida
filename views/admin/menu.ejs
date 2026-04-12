@@ -5,6 +5,7 @@
       + Novo Prato
     </a>
   </div>
+  <%- include('./admin-nav', { currentPage: 'menu' }) %>
 
   <!-- Filtro por data -->
   <form method="GET" action="/admin/menu" class="mb-6 flex items-end gap-4">
@@ -19,7 +20,7 @@
 
   <!-- Lista de pratos -->
   <% if (items && items.length > 0) { %>
-    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="bg-brand-100">
           <tr>
