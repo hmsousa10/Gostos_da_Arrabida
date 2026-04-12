@@ -11,10 +11,11 @@
 </head>
 <body class="site-shell">
   <%- include('nav') %>
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <% if (typeof flash !== 'undefined' && flash) { %>
     <div class="flash-wrapper container">
-      <div class="flash-message <%= flash.type === 'success' ? 'flash-success' : 'flash-error' %>">
+      <div class="flash-message <%= flash.type === 'success' ? 'flash-success' : 'flash-error' %>" role="status" aria-live="polite">
         <%= flash.message %>
       </div>
     </div>

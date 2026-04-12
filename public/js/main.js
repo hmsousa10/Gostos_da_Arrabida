@@ -14,11 +14,17 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Auto-fechar flash messages após 5 segundos
+  const srAnnouncer = document.getElementById('sr-announcer');
   const flashMessages = document.querySelectorAll('.flash-message');
   flashMessages.forEach(function (msg) {
     setTimeout(function () {
       msg.style.opacity = '0';
-      setTimeout(function () { msg.remove(); }, 300);
+      setTimeout(function () {
+        msg.remove();
+        if (srAnnouncer) {
+          srAnnouncer.textContent = 'A mensagem de notificação foi fechada.';
+        }
+      }, 300);
     }, 5000);
   });
 
