@@ -93,6 +93,28 @@ describe('Rotas de Staff', () => {
       const res = await agent.get('/staff');
       expect(res.status).toBe(200);
       expect(res.text).toContain('Painel do Funcion');
+      expect(res.text).toContain('Métricas operacionais');
+    });
+
+    it('deve aplicar filtros de período, estado e tipo no dashboard', async () => {
+      prisma.reservation.findMany.mockResolvedValue([]);
+
+      const agent = await authenticatedAgent('funcionario');
+      const res = await agent.get('/staff?period=7d&status=confirmada&tipo=mesa');
+
+      expect(res.status).toBe(200);
+      expect(prisma.reservation.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: 'confirmada',
+            tipo: 'mesa',
+            data_hora: expect.objectContaining({
+              gte: expect.any(Date),
+              lt: expect.any(Date),
+            }),
+          }),
+        })
+      );
     });
   });
 
