@@ -1,4 +1,8 @@
 const prisma = require('../config/database');
+const MIN_PENDING_FOR_ALERT = 3;
+const PENDING_THRESHOLD_RATIO = 0.4;
+const CANCELLATION_ALERT_THRESHOLD = 2;
+const PEAK_HOUR_ALERT_THRESHOLD = 4;
 
 function inicioDoDia(date = new Date()) {
   const result = new Date(date);
@@ -8,6 +12,16 @@ function inicioDoDia(date = new Date()) {
 
 function formatarDataInput(date) {
   return date.toISOString().split('T')[0];
+}
+
+function classeAlerta(tipo) {
+  const classes = {
+    danger: 'bg-red-50 border-red-200 text-red-800',
+    warning: 'bg-yellow-50 border-yellow-200 text-yellow-800',
+    info: 'bg-blue-50 border-blue-200 text-blue-800',
+    success: 'bg-green-50 border-green-200 text-green-800',
+  };
+  return classes[tipo] || classes.success;
 }
 
 /**
@@ -27,7 +41,7 @@ async function dashboard(req, res, next) {
       : 'all';
     const tipo = ['mesa', 'encomenda'].includes(req.query.tipo) ? req.query.tipo : 'all';
 
-    const dataInicio = period === '7d' ? hoje : hoje;
+    const dataInicio = hoje;
     const dataFim = period === '7d' ? seteDias : amanha;
     const filtros = {
       data_hora: { gte: dataInicio, lt: dataFim },
@@ -54,8 +68,8 @@ async function dashboard(req, res, next) {
       statusCounts[reserva.status] += 1;
       tipoCounts[reserva.tipo] += 1;
       const hora = new Date(reserva.data_hora).getHours();
-      const chaveHora = `${hora.toString().padStart(2, '0')}:00`;
-      hourlyCounts[chaveHora] = (hourlyCounts[chaveHora] || 0) + 1;
+      const hourKey = `${hora.toString().padStart(2, '0')}:00`;
+      hourlyCounts[hourKey] = (hourlyCounts[hourKey] || 0) + 1;
     });
 
     const totalReservas = reservas.length;
@@ -65,15 +79,15 @@ async function dashboard(req, res, next) {
     const maxHora = Math.max(...Object.values(hourlyCounts), 1);
 
     const statusChart = [
-      { key: 'pendente', label: 'Pendentes', cor: 'yellow', valor: statusCounts.pendente, max: maxStatus },
-      { key: 'confirmada', label: 'Confirmadas', cor: 'blue', valor: statusCounts.confirmada, max: maxStatus },
-      { key: 'concluida', label: 'Concluídas', cor: 'green', valor: statusCounts.concluida, max: maxStatus },
-      { key: 'cancelada', label: 'Canceladas', cor: 'red', valor: statusCounts.cancelada, max: maxStatus },
+      { key: 'pendente', label: 'Pendentes', barClass: 'bg-yellow-500', valor: statusCounts.pendente, max: maxStatus },
+      { key: 'confirmada', label: 'Confirmadas', barClass: 'bg-blue-500', valor: statusCounts.confirmada, max: maxStatus },
+      { key: 'concluida', label: 'Concluídas', barClass: 'bg-green-500', valor: statusCounts.concluida, max: maxStatus },
+      { key: 'cancelada', label: 'Canceladas', barClass: 'bg-red-500', valor: statusCounts.cancelada, max: maxStatus },
     ];
 
     const tipoChart = [
-      { key: 'mesa', label: 'Mesa', cor: 'amber', valor: tipoCounts.mesa, max: maxTipo },
-      { key: 'encomenda', label: 'Encomenda', cor: 'indigo', valor: tipoCounts.encomenda, max: maxTipo },
+      { key: 'mesa', label: 'Mesa', barClass: 'bg-amber-500', valor: tipoCounts.mesa, max: maxTipo },
+      { key: 'encomenda', label: 'Encomenda', barClass: 'bg-indigo-500', valor: tipoCounts.encomenda, max: maxTipo },
     ];
 
     const horasChart = horasOrdenadas.map((hora) => ({
@@ -83,29 +97,35 @@ async function dashboard(req, res, next) {
     }));
 
     const horaPico = horasChart.length
-      ? horasChart.reduce((acumulado, atual) => (atual.valor > acumulado.valor ? atual : acumulado), horasChart[0])
+      ? horasChart.reduce((accumulator, current) => (current.valor > accumulator.valor ? current : accumulator), horasChart[0])
       : null;
 
     const alertas = [];
-    if (statusCounts.pendente >= 3 && statusCounts.pendente / Math.max(totalReservas, 1) >= 0.4) {
+    if (
+      statusCounts.pendente >= MIN_PENDING_FOR_ALERT &&
+      statusCounts.pendente / Math.max(totalReservas, 1) >= PENDING_THRESHOLD_RATIO
+    ) {
       alertas.push({
         tipo: 'warning',
         titulo: 'Muitas reservas pendentes',
         descricao: 'Considere confirmar reservas pendentes para reduzir atrasos no atendimento.',
+        classe: classeAlerta('warning'),
       });
     }
-    if (statusCounts.cancelada >= 2) {
+    if (statusCounts.cancelada >= CANCELLATION_ALERT_THRESHOLD) {
       alertas.push({
         tipo: 'danger',
         titulo: 'Cancelamentos acima do normal',
         descricao: 'Verifique padrões de cancelamento para ajustar comunicação com clientes.',
+        classe: classeAlerta('danger'),
       });
     }
-    if (horaPico && horaPico.valor >= 4) {
+    if (horaPico && horaPico.valor >= PEAK_HOUR_ALERT_THRESHOLD) {
       alertas.push({
         tipo: 'info',
         titulo: `Pico operacional às ${horaPico.hora}`,
         descricao: `Existem ${horaPico.valor} reservas concentradas nesta hora.`,
+        classe: classeAlerta('info'),
       });
     }
     if (alertas.length === 0) {
@@ -113,7 +133,15 @@ async function dashboard(req, res, next) {
         tipo: 'success',
         titulo: 'Operação equilibrada',
         descricao: 'Sem sinais críticos no período selecionado.',
+        classe: classeAlerta('success'),
       });
+    }
+
+    // "dataFim" é exclusivo na query (lt), por isso para exibição do intervalo de 7 dias
+    // mostramos o dia anterior como último dia visível do período.
+    const dataFimExibicao = period === 'today' ? new Date(dataInicio) : new Date(dataFim);
+    if (period === '7d') {
+      dataFimExibicao.setDate(dataFimExibicao.getDate() - 1);
     }
 
     // Agrupar por estado para manter lista de ação atual
@@ -131,7 +159,7 @@ async function dashboard(req, res, next) {
       filtrosAtivos: { period, status, tipo },
       periodo: {
         inicio: formatarDataInput(dataInicio),
-        fim: formatarDataInput(new Date(dataFim.getTime() - 1000)),
+        fim: formatarDataInput(dataFimExibicao),
         label: period === 'today' ? 'Hoje' : 'Próximos 7 dias',
       },
       metricas: {

@@ -84,7 +84,7 @@
               <strong><%= item.valor %></strong>
             </div>
             <div class="w-full bg-gray-100 rounded-full h-2.5">
-              <div class="h-2.5 rounded-full bg-<%= item.cor %>-500" style="width: <%= item.max ? (item.valor / item.max) * 100 : 0 %>%"></div>
+              <div class="h-2.5 rounded-full <%= item.barClass %>" style="width: <%= item.max ? (item.valor / item.max) * 100 : 0 %>%"></div>
             </div>
           </div>
         <% }); %>
@@ -101,7 +101,7 @@
               <strong><%= item.valor %></strong>
             </div>
             <div class="w-full bg-gray-100 rounded-full h-2.5">
-              <div class="h-2.5 rounded-full bg-<%= item.cor %>-500" style="width: <%= item.max ? (item.valor / item.max) * 100 : 0 %>%"></div>
+              <div class="h-2.5 rounded-full <%= item.barClass %>" style="width: <%= item.max ? (item.valor / item.max) * 100 : 0 %>%"></div>
             </div>
           </div>
         <% }); %>
@@ -134,7 +134,7 @@
     <h3 class="font-bold text-brand-800 mb-4">🚨 Alertas operacionais</h3>
     <div class="grid md:grid-cols-2 gap-3">
       <% alertas.forEach(function(alerta) { %>
-        <div class="rounded-lg p-3 border <%= alerta.tipo === 'danger' ? 'bg-red-50 border-red-200 text-red-800' : alerta.tipo === 'warning' ? 'bg-yellow-50 border-yellow-200 text-yellow-800' : alerta.tipo === 'info' ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-green-50 border-green-200 text-green-800' %>">
+        <div class="rounded-lg p-3 border <%= alerta.classe %>">
           <p class="font-semibold text-sm"><%= alerta.titulo %></p>
           <p class="text-sm mt-1"><%= alerta.descricao %></p>
         </div>
