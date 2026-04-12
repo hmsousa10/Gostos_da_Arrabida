@@ -27,7 +27,7 @@ async function index(req, res, next) {
     const sobremesasDestaque = await prisma.standardProduct.findMany({
       where: {
         ativo: true,
-        categoria: 'Sobremesa Destaque',
+        categoria: 'SobremesaDestaque',
       },
       take: 3,
       orderBy: [{ nome: 'asc' }],
@@ -119,7 +119,7 @@ async function carta(req, res, next) {
     const pratosFixos = await prisma.standardProduct.findMany({
       where: {
         ativo: true,
-        categoria: 'Prato Fixo',
+        categoria: 'PratoFixo',
       },
       take: 5,
       orderBy: [{ nome: 'asc' }],
@@ -128,7 +128,7 @@ async function carta(req, res, next) {
     const pastelariaTradicional = await prisma.standardProduct.findMany({
       where: {
         ativo: true,
-        categoria: 'Pastelaria Tradicional',
+        categoria: 'PastelariaTradicional',
       },
       orderBy: [{ nome: 'asc' }],
     });

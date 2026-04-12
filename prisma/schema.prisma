@@ -75,7 +75,7 @@ model StandardProduct {
 }
 
 enum StandardProductCategory {
-  Prato_Fixo              @map("Prato Fixo")
-  Pastelaria_Tradicional  @map("Pastelaria Tradicional")
-  Sobremesa_Destaque      @map("Sobremesa Destaque")
+  PratoFixo              @map("Prato Fixo")
+  PastelariaTradicional  @map("Pastelaria Tradicional")
+  SobremesaDestaque      @map("Sobremesa Destaque")
 }
