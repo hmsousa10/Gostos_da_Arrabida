@@ -9,6 +9,9 @@ router.get('/', publicController.index);
 // Ementa do dia
 router.get('/menu', publicController.menu);
 
+// Carta fixa
+router.get('/carta', publicController.carta);
+
 // Montra de produtos fixos
 router.get('/produtos', publicController.produtos);
 

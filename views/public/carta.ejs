@@ -1,0 +1,70 @@
+<%
+  const formatPrice = function(price) {
+    if (price === null || price === undefined || price === '') return null;
+    const raw = typeof price === 'object' && typeof price.toString === 'function' ? price.toString() : price;
+    const parsed = Number.parseFloat(raw);
+    return Number.isFinite(parsed) ? parsed.toFixed(2) : null;
+  };
+%>
+
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <div class="text-center mb-12">
+    <h1 class="text-4xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Carta Fixa</h1>
+    <p class="text-brand-500 mt-2">Produtos sempre disponíveis no Gostos d' Arrábida</p>
+    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
+  </div>
+
+  <div class="mb-14">
+    <h2 class="text-2xl font-bold text-brand-700 mb-6">Os Nossos Clássicos (Pratos Fixos)</h2>
+    <% if (pratosFixos && pratosFixos.length > 0) { %>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% pratosFixos.forEach(function(item) { %>
+          <article class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
+            <% if (item.imagem_url) { %>
+              <img src="<%= item.imagem_url %>" alt="<%= item.nome %>" class="w-full h-44 object-cover">
+            <% } else { %>
+              <div class="w-full h-44 bg-brand-100 flex items-center justify-center text-5xl">🍽️</div>
+            <% } %>
+            <div class="p-5">
+              <h3 class="text-lg font-bold text-brand-800"><%= item.nome %></h3>
+              <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
+              <% const precoFormatado = formatPrice(item.preco); %>
+              <% if (precoFormatado) { %>
+                <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
+              <% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <p class="text-gray-500">Ainda não existem pratos fixos disponíveis.</p>
+    <% } %>
+  </div>
+
+  <div>
+    <h2 class="text-2xl font-bold text-brand-700 mb-6">Montra de Pastelaria</h2>
+    <% if (pastelariaTradicional && pastelariaTradicional.length > 0) { %>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% pastelariaTradicional.forEach(function(item) { %>
+          <article class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
+            <% if (item.imagem_url) { %>
+              <img src="<%= item.imagem_url %>" alt="<%= item.nome %>" class="w-full h-44 object-cover">
+            <% } else { %>
+              <div class="w-full h-44 bg-brand-100 flex items-center justify-center text-5xl">🥐</div>
+            <% } %>
+            <div class="p-5">
+              <h3 class="text-lg font-bold text-brand-800"><%= item.nome %></h3>
+              <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
+              <% const precoFormatado = formatPrice(item.preco); %>
+              <% if (precoFormatado) { %>
+                <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
+              <% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <p class="text-gray-500">Ainda não existem produtos de pastelaria tradicional disponíveis.</p>
+    <% } %>
+  </div>
+</section>

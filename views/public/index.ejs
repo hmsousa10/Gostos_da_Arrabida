@@ -1,6 +1,4 @@
-<!-- Hero Section -->
 <%
-  // Formata preços de forma segura para suportar Decimal/string/number.
   const formatPrice = function(price) {
     if (price === null || price === undefined || price === '') return null;
     const raw = typeof price === 'object' && typeof price.toString === 'function' ? price.toString() : price;
@@ -8,198 +6,97 @@
     return Number.isFinite(parsed) ? parsed.toFixed(2) : null;
   };
 %>
-<section class="relative bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 text-white">
-  <div class="max-w-7xl mx-auto px-4 py-20 md:py-32">
-    <div class="text-center">
-      <h1 class="text-4xl md:text-6xl font-bold mb-4" style="font-family: 'Playfair Display', serif;">
+
+<!-- Secção Hero (Estabelecimento) -->
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <div class="grid lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <h1 class="text-4xl md:text-5xl font-bold text-brand-700 mb-4" style="font-family: 'Playfair Display', serif;">
         Gostos d' Arrábida
       </h1>
-      <p class="text-xl md:text-2xl text-brand-200 mb-2">Pastelaria &amp; Restaurante</p>
-      <p class="text-brand-300 mb-8">Vila Nova de Gaia · Desde sempre, feito com amor</p>
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="/menu" class="bg-brand-400 hover:bg-brand-500 text-white font-semibold px-8 py-3 rounded-lg transition shadow-lg">
-          🍽️ Ver Ementa Completa
-        </a>
-        <a href="/reservar" class="bg-white text-brand-700 font-semibold px-8 py-3 rounded-lg hover:bg-brand-100 transition shadow-lg">
-          📅 Fazer Reserva
-        </a>
+      <p class="text-xl text-brand-500 mb-4">Pastelaria &amp; Restaurante</p>
+      <p class="text-gray-600 leading-relaxed mb-6">
+        Tradição, sabores do dia e os doces mais procurados, sempre com a qualidade de casa.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="/menu" aria-label="Ver o menu diário com os pratos do dia" class="bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">Ver Menu do Dia</a>
+        <a href="/carta" aria-label="Ver a carta fixa com especialidades permanentes" class="bg-brand-100 text-brand-700 px-6 py-3 rounded-lg hover:bg-brand-200 transition">Ver Carta Fixa</a>
       </div>
     </div>
-  </div>
-  <div class="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-brand-50 to-transparent"></div>
-</section>
-
-<!-- Sobre Nós -->
-<section class="max-w-7xl mx-auto px-4 py-16">
-  <div class="text-center mb-12">
-    <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Sobre Nós</h2>
-    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
-  </div>
-  <div class="grid md:grid-cols-2 gap-10 items-center">
     <div>
-      <p class="text-lg text-gray-700 leading-relaxed mb-4">
-        O <strong>Gostos d' Arrábida</strong> é uma pastelaria e restaurante de referência em Vila Nova de Gaia.
-        Abrimos todos os dias às <strong>07:00</strong> para lhe oferecer o melhor pequeno-almoço, pão artesanal
-        e almoços caseiros preparados com ingredientes frescos.
-      </p>
-      <p class="text-gray-600 leading-relaxed">
-        Com mais de <strong>460 avaliações no Google</strong> e uma classificação de <strong>4.5 estrelas</strong>,
-        somos reconhecidos pela qualidade, simpatia e tradição que colocamos em cada prato e cada doce.
-      </p>
-    </div>
-    <div class="bg-brand-100 rounded-2xl p-8 text-center">
-      <div class="text-6xl mb-4">🍰</div>
-      <p class="text-brand-700 font-semibold text-lg">Pastelaria Artesanal</p>
-      <p class="text-brand-600 text-sm mt-2">Pão fresco · Doces tradicionais · Bolos personalizados</p>
+      <!-- PLACEHOLDER: FOTO DA FACHADA DO ESTABELECIMENTO (substituir ficheiro em /public/images/fachada.jpg) -->
+      <img
+        src="/images/fachada.jpg"
+        alt="Fachada do estabelecimento Gostos d' Arrábida"
+        class="w-full h-80 md:h-96 object-cover rounded-2xl shadow-md"
+      >
     </div>
   </div>
 </section>
 
-<!-- As Nossas Especialidades (Produtos Standard em destaque) -->
-<section class="bg-brand-100 py-16">
+<!-- Secção 'Pratos do Dia' -->
+<section class="bg-brand-100 py-14">
   <div class="max-w-7xl mx-auto px-4">
-    <div class="text-center mb-12">
-      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">As Nossas Especialidades</h2>
+    <div class="text-center mb-10">
+      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Pratos do Dia</h2>
       <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
     </div>
-    <% if (destaques && destaques.length > 0) { %>
-      <div class="grid md:grid-cols-3 gap-8">
-        <% destaques.forEach(function(item) { %>
-          <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition">
-              <% if (item.imagem_url) { %>
-                <img src="<%= item.imagem_url %>" alt="<%= item.nome %>" class="w-full h-48 object-cover">
-              <% } else { %>
-                <div class="w-full h-48 bg-brand-200 flex items-center justify-center text-5xl">🍽️</div>
+
+    <% if (pratosDoDia && pratosDoDia.length > 0) { %>
+      <div class="grid md:grid-cols-3 gap-6">
+        <% pratosDoDia.forEach(function(prato) { %>
+          <article class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
+            <% if (prato.imagem_url) { %>
+              <img src="<%= prato.imagem_url %>" alt="<%= prato.nome_prato %>" class="w-full h-44 object-cover">
+            <% } else { %>
+              <div class="w-full h-44 bg-brand-200 flex items-center justify-center text-5xl">🍽️</div>
+            <% } %>
+            <div class="p-5">
+              <span class="text-xs bg-brand-100 text-brand-700 px-2 py-1 rounded-full"><%= prato.categoria %></span>
+              <h3 class="text-lg font-bold text-brand-800 mt-2"><%= prato.nome_prato %></h3>
+              <p class="text-gray-600 text-sm mt-1"><%= prato.descricao %></p>
+              <% const precoFormatado = formatPrice(prato.preco); %>
+              <% if (precoFormatado) { %>
+                <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
               <% } %>
-              <div class="p-5">
-                <span class="text-xs bg-brand-100 text-brand-700 px-2 py-1 rounded-full"><%= item.categoria %></span>
-                <h3 class="text-lg font-bold text-brand-800 mt-2"><%= item.nome %></h3>
-                <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
-                <% const precoFormatado = formatPrice(item.preco); %>
-                <% if (precoFormatado) { %>
-                  <p class="text-brand-600 font-bold mt-2"><%= precoFormatado %> €</p>
-                <% } %>
-              </div>
-          </div>
+            </div>
+          </article>
         <% }); %>
       </div>
-      <div class="text-center mt-8">
-        <a href="/produtos" class="inline-block bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">
-          Ver A Nossa Montra →
-        </a>
-      </div>
     <% } else { %>
-      <div class="text-center text-gray-500 py-8">
-        <p class="text-xl">Ainda não existem especialidades em destaque.</p>
-        <p class="text-sm mt-2">Consulte a nossa montra para ver todos os produtos disponíveis.</p>
-      </div>
+      <p class="text-center text-gray-500 text-lg">Hoje ainda não existem pratos ativos no menu do dia.</p>
     <% } %>
   </div>
 </section>
 
-<!-- Serviços -->
-<section class="max-w-7xl mx-auto px-4 py-16">
-  <div class="text-center mb-12">
-    <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Os Nossos Serviços</h2>
+<!-- Secção 'As Nossas Especialidades Doces' -->
+<section class="max-w-7xl mx-auto px-4 py-14">
+  <div class="text-center mb-10">
+    <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">As Nossas Especialidades Doces</h2>
     <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
   </div>
-  <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
-    <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-md transition">
-      <div class="text-4xl mb-3">🍽️</div>
-      <h3 class="font-semibold text-brand-700">Dine-in</h3>
-      <p class="text-sm text-gray-500 mt-1">Esplanada e interior</p>
-    </div>
-    <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-md transition">
-      <div class="text-4xl mb-3">🛍️</div>
-      <h3 class="font-semibold text-brand-700">Takeaway</h3>
-      <p class="text-sm text-gray-500 mt-1">Leve para casa</p>
-    </div>
-    <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-md transition">
-      <div class="text-4xl mb-3">🚗</div>
-      <h3 class="font-semibold text-brand-700">Delivery</h3>
-      <p class="text-sm text-gray-500 mt-1">Entregamos em casa</p>
-    </div>
-    <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-md transition">
-      <div class="text-4xl mb-3">📶</div>
-      <h3 class="font-semibold text-brand-700">Wi-Fi Grátis</h3>
-      <p class="text-sm text-gray-500 mt-1">Internet livre</p>
-    </div>
-    <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-md transition">
-      <div class="text-4xl mb-3">🅿️</div>
-      <h3 class="font-semibold text-brand-700">Estacionamento</h3>
-      <p class="text-sm text-gray-500 mt-1">Parque gratuito</p>
-    </div>
-    <div class="text-center p-6 bg-white rounded-xl shadow-sm hover:shadow-md transition">
-      <div class="text-4xl mb-3">♿</div>
-      <h3 class="font-semibold text-brand-700">Acessível</h3>
-      <p class="text-sm text-gray-500 mt-1">Acesso para cadeiras de rodas</p>
-    </div>
-  </div>
-</section>
 
-<!-- Testemunhos -->
-<section class="bg-brand-100 py-16">
-  <div class="max-w-7xl mx-auto px-4">
-    <div class="text-center mb-12">
-      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">O Que Dizem os Nossos Clientes</h2>
-      <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
+  <% if (sobremesasDestaque && sobremesasDestaque.length > 0) { %>
+    <div class="grid md:grid-cols-3 gap-6">
+      <% sobremesasDestaque.forEach(function(item) { %>
+        <article class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
+          <% if (item.imagem_url) { %>
+            <img src="<%= item.imagem_url %>" alt="<%= item.nome %>" class="w-full h-44 object-cover">
+          <% } else { %>
+            <div class="w-full h-44 bg-brand-100 flex items-center justify-center text-5xl">🍰</div>
+          <% } %>
+          <div class="p-5">
+            <h3 class="text-lg font-bold text-brand-800"><%= item.nome %></h3>
+            <p class="text-gray-600 text-sm mt-1"><%= item.descricao %></p>
+            <% const precoFormatado = formatPrice(item.preco); %>
+            <% if (precoFormatado) { %>
+              <p class="text-brand-600 font-bold mt-3"><%= precoFormatado %> €</p>
+            <% } %>
+          </div>
+        </article>
+      <% }); %>
     </div>
-    <div class="grid md:grid-cols-3 gap-8">
-      <div class="bg-white p-6 rounded-xl shadow-sm">
-        <div class="text-brand-400 text-lg mb-2">⭐⭐⭐⭐⭐</div>
-        <p class="text-gray-600 italic">"O melhor pão da zona! Venho cá todos os dias ao pequeno-almoço. Recomendo vivamente!"</p>
-        <p class="text-brand-700 font-semibold mt-3">— Maria S.</p>
-      </div>
-      <div class="bg-white p-6 rounded-xl shadow-sm">
-        <div class="text-brand-400 text-lg mb-2">⭐⭐⭐⭐⭐</div>
-        <p class="text-gray-600 italic">"Almoços caseiros fantásticos e a um preço justo. A sopa é sempre deliciosa."</p>
-        <p class="text-brand-700 font-semibold mt-3">— João P.</p>
-      </div>
-      <div class="bg-white p-6 rounded-xl shadow-sm">
-        <div class="text-brand-400 text-lg mb-2">⭐⭐⭐⭐</div>
-        <p class="text-gray-600 italic">"Ambiente acolhedor, pessoal simpático e pastéis de nata incríveis!"</p>
-        <p class="text-brand-700 font-semibold mt-3">— Ana R.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Contactos -->
-<section class="max-w-7xl mx-auto px-4 py-16">
-  <div class="text-center mb-12">
-    <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Contactos</h2>
-    <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
-  </div>
-  <div class="grid md:grid-cols-2 gap-10">
-    <div class="space-y-4">
-      <div class="flex items-start space-x-3">
-        <span class="text-2xl">📍</span>
-        <div>
-          <p class="font-semibold text-brand-700">Morada</p>
-          <p class="text-gray-600">Rua Fábrica da Lã 216 218, 4400-706 Vila Nova de Gaia</p>
-        </div>
-      </div>
-      <div class="flex items-start space-x-3">
-        <span class="text-2xl">📞</span>
-        <div>
-          <p class="font-semibold text-brand-700">Telefone</p>
-          <p class="text-gray-600">+351 22 403 6301</p>
-        </div>
-      </div>
-      <div class="flex items-start space-x-3">
-        <span class="text-2xl">🕐</span>
-        <div>
-          <p class="font-semibold text-brand-700">Horário</p>
-          <p class="text-gray-600">Aberto diariamente a partir das 07:00</p>
-        </div>
-      </div>
-    </div>
-    <div class="bg-brand-100 rounded-xl p-8 text-center">
-      <h3 class="text-xl font-bold text-brand-700 mb-4">Faça a Sua Reserva</h3>
-      <p class="text-gray-600 mb-6">Reserve a sua mesa ou faça a sua encomenda online.</p>
-      <a href="/reservar" class="inline-block bg-brand-700 text-white px-6 py-3 rounded-lg hover:bg-brand-800 transition">
-        📅 Reservar Agora
-      </a>
-    </div>
-  </div>
+  <% } else { %>
+    <p class="text-center text-gray-500 text-lg">Ainda não existem sobremesas em destaque.</p>
+  <% } %>
 </section>
