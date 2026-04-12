@@ -47,6 +47,15 @@ describe('Rotas Públicas', () => {
       expect(res.text).toContain("Gostos d' Arrábida");
     });
 
+    it('deve mostrar primeiro a ementa de hoje e depois os pratos fixos', async () => {
+      prisma.dailyMenu.findMany.mockResolvedValue([]);
+      prisma.standardProduct.findMany.mockResolvedValue([]);
+
+      const res = await request(app).get('/');
+      expect(res.status).toBe(200);
+      expect(res.text.indexOf('Ementa de Hoje')).toBeLessThan(res.text.indexOf('Pratos Fixos em Destaque'));
+    });
+
     it('deve mostrar produtos em destaque quando existem', async () => {
       prisma.dailyMenu.findMany.mockResolvedValue([]);
       prisma.standardProduct.findMany.mockResolvedValue([
@@ -66,6 +75,7 @@ describe('Rotas Públicas', () => {
       expect(res.text).toContain('Natas da Casa');
       expect(res.text).toContain('As Nossas Sobremesas Fixas');
       expect(res.text).toContain('Ementa de Hoje');
+      expect(res.text).toContain('Confeitaria');
     });
   });
 
@@ -217,7 +227,15 @@ describe('Rotas Públicas', () => {
       );
     });
 
-    it('deve retornar erro quando não envia imagem de referência', async () => {
+    it('deve aceitar pedido sem imagem de referência e sem detalhes opcionais', async () => {
+      prisma.reservation.create.mockResolvedValue({
+        id: 3,
+        nome_cliente: 'Cliente Bolo',
+        email_cliente: 'bolo@test.com',
+        tipo: 'encomenda',
+        status: 'pendente',
+      });
+
       const agent = request.agent(app);
       const getRes = await agent.get('/bolos');
       const csrfToken = extractCsrfToken(getRes.text);
@@ -226,12 +244,11 @@ describe('Rotas Públicas', () => {
         .post(`/bolos?_csrf=${encodeURIComponent(csrfToken)}`)
         .field('nome', 'Cliente Bolo')
         .field('email', 'bolo@test.com')
-        .field('data_hora', '2026-12-28T10:00')
-        .field('tipo_evento', 'Aniversário')
-        .field('sabor_preferido', 'Chocolate');
+        .field('data_hora', '2026-12-28T10:00');
 
-      expect(res.status).toBe(400);
-      expect(res.text).toContain('imagem de referência');
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/bolos');
+      expect(prisma.reservation.create).toHaveBeenCalled();
     });
   });
 
