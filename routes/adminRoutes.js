@@ -4,6 +4,7 @@ const { body } = require('express-validator');
 const adminController = require('../controllers/adminController');
 const { isAdmin } = require('../middlewares/authMiddleware');
 const upload = require('../middlewares/uploadMiddleware');
+const CATEGORIAS_MENU_DIA = ['Sopa', 'Prato Principal', 'Bebida', 'Entrada', 'Pão', 'Outro'];
 
 // Todas as rotas de admin requerem autenticação de admin
 router.use(isAdmin);
@@ -24,7 +25,14 @@ router.post(
     body('tipo_prato').optional().isIn(['dia', 'sempre']).withMessage('Tipo de prato inválido.'),
     body('nome_prato').trim().notEmpty().withMessage('O nome do prato é obrigatório.').escape(),
     body('descricao').trim().notEmpty().withMessage('A descrição é obrigatória.').escape(),
-    body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape(),
+    body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape()
+      .custom((value, { req }) => {
+        if (req.body.tipo_prato === 'sempre') return true;
+        if (!CATEGORIAS_MENU_DIA.includes(value)) {
+          throw new Error('Categoria inválida para prato do dia.');
+        }
+        return true;
+      }),
     body('data_disponivel').custom((value, { req }) => {
       if (req.body.tipo_prato === 'sempre') return true;
       if (!value) {
@@ -43,7 +51,13 @@ router.put(
   [
     body('nome_prato').trim().notEmpty().withMessage('O nome do prato é obrigatório.').escape(),
     body('descricao').trim().notEmpty().withMessage('A descrição é obrigatória.').escape(),
-    body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape(),
+    body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape()
+      .custom((value) => {
+        if (!CATEGORIAS_MENU_DIA.includes(value)) {
+          throw new Error('Categoria inválida para prato do dia.');
+        }
+        return true;
+      }),
     body('data_disponivel').notEmpty().withMessage('A data é obrigatória.'),
     body('preco').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Preço inválido.'),
   ],

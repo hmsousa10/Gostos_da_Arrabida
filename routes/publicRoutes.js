@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
 const publicController = require('../controllers/publicController');
+const upload = require('../middlewares/uploadMiddleware');
 
 // Página inicial
 router.get('/', publicController.index);
@@ -31,6 +32,26 @@ router.post(
     body('detalhes').optional({ checkFalsy: true }).trim().escape(),
   ],
   publicController.reservarSubmit,
+);
+
+// Bolos personalizados — formulário
+router.get('/bolos', publicController.boloForm);
+
+// Bolos personalizados — submissão
+router.post(
+  '/bolos',
+  upload.single('imagem_referencia'),
+  [
+    body('nome').trim().notEmpty().withMessage('O nome é obrigatório.').escape(),
+    body('email').trim().isEmail().withMessage('Email inválido.').normalizeEmail(),
+    body('data_hora').notEmpty().withMessage('A data de entrega é obrigatória.'),
+    body('tipo_evento').trim().notEmpty().withMessage('O tipo de evento é obrigatório.').escape(),
+    body('sabor_preferido').trim().notEmpty().withMessage('O sabor preferido é obrigatório.').escape(),
+    body('telefone').optional({ checkFalsy: true }).trim().escape(),
+    body('numero_pessoas').optional({ checkFalsy: true }).isInt({ min: 1, max: 500 }).withMessage('Número de pessoas inválido.'),
+    body('detalhes').optional({ checkFalsy: true }).trim().escape(),
+  ],
+  publicController.boloSubmit,
 );
 
 module.exports = router;

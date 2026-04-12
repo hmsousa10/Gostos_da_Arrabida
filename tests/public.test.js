@@ -64,7 +64,8 @@ describe('Rotas Públicas', () => {
       const res = await request(app).get('/');
       expect(res.status).toBe(200);
       expect(res.text).toContain('Natas da Casa');
-      expect(res.text).toContain('As Nossas Especialidades Doces');
+      expect(res.text).toContain('As Nossas Sobremesas Fixas');
+      expect(res.text).toContain('Ementa de Hoje');
     });
   });
 
@@ -167,6 +168,70 @@ describe('Rotas Públicas', () => {
       const res = await request(app).get('/reservar');
       expect(res.status).toBe(200);
       expect(res.text).toContain('Fazer Reserva');
+    });
+  });
+
+  describe('GET /bolos', () => {
+    it('deve retornar 200 e mostrar o formulário de bolos', async () => {
+      const res = await request(app).get('/bolos');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Bolos Personalizados');
+    });
+  });
+
+  describe('POST /bolos', () => {
+    it('deve criar pedido de bolo válido e redirecionar', async () => {
+      prisma.reservation.create.mockResolvedValue({
+        id: 2,
+        nome_cliente: 'Cliente Bolo',
+        email_cliente: 'bolo@test.com',
+        tipo: 'encomenda',
+        status: 'pendente',
+      });
+
+      const agent = request.agent(app);
+      const getRes = await agent.get('/bolos');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
+        .post(`/bolos?_csrf=${encodeURIComponent(csrfToken)}`)
+        .field('nome', 'Cliente Bolo')
+        .field('email', 'bolo@test.com')
+        .field('telefone', '912345678')
+        .field('data_hora', '2026-12-28T10:00')
+        .field('tipo_evento', 'Aniversário')
+        .field('sabor_preferido', 'Chocolate')
+        .field('numero_pessoas', '20')
+        .field('detalhes', 'Com nome no topo')
+        .attach('imagem_referencia', Buffer.from('fake-image'), 'referencia.png');
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/bolos');
+      expect(prisma.reservation.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            tipo: 'encomenda',
+            nome_cliente: 'Cliente Bolo',
+          }),
+        })
+      );
+    });
+
+    it('deve retornar erro quando não envia imagem de referência', async () => {
+      const agent = request.agent(app);
+      const getRes = await agent.get('/bolos');
+      const csrfToken = extractCsrfToken(getRes.text);
+
+      const res = await agent
+        .post(`/bolos?_csrf=${encodeURIComponent(csrfToken)}`)
+        .field('nome', 'Cliente Bolo')
+        .field('email', 'bolo@test.com')
+        .field('data_hora', '2026-12-28T10:00')
+        .field('tipo_evento', 'Aniversário')
+        .field('sabor_preferido', 'Chocolate');
+
+      expect(res.status).toBe(400);
+      expect(res.text).toContain('imagem de referência');
     });
   });
 
