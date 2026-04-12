@@ -39,6 +39,7 @@ describe('Rotas Públicas', () => {
 
   describe('GET /', () => {
     it('deve retornar 200 e mostrar a página inicial', async () => {
+      prisma.dailyMenu.findMany.mockResolvedValue([]);
       prisma.standardProduct.findMany.mockResolvedValue([]);
 
       const res = await request(app).get('/');
@@ -47,23 +48,35 @@ describe('Rotas Públicas', () => {
     });
 
     it('deve mostrar produtos em destaque quando existem', async () => {
+      prisma.dailyMenu.findMany.mockResolvedValue([]);
       prisma.standardProduct.findMany.mockResolvedValue([
         {
           id: 1,
-          nome: 'Croissant',
-          descricao: 'Sopa caseira',
-          categoria: 'Sopa',
+          nome: 'Natas da Casa',
+          descricao: 'Doce tradicional da casa',
+          categoria: 'Sobremesa Destaque',
           preco: 2.50,
           imagem_url: null,
           ativo: true,
-          destaque: true,
         },
       ]);
 
       const res = await request(app).get('/');
       expect(res.status).toBe(200);
-      expect(res.text).toContain('Croissant');
-      expect(res.text).toContain('As Nossas Especialidades');
+      expect(res.text).toContain('Natas da Casa');
+      expect(res.text).toContain('As Nossas Especialidades Doces');
+    });
+  });
+
+  describe('GET /carta', () => {
+    it('deve retornar 200 e mostrar a carta fixa', async () => {
+      prisma.standardProduct.findMany
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([]);
+
+      const res = await request(app).get('/carta');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Carta Fixa');
     });
   });
 

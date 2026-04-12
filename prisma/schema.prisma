@@ -67,9 +67,15 @@ model StandardProduct {
   nome       String
   descricao  String   @db.Text
   imagem_url String?
-  categoria  String
+  categoria  StandardProductCategory
   preco      Decimal? @db.Decimal(5, 2)
   destaque   Boolean  @default(false)
   ativo      Boolean  @default(true)
   createdAt  DateTime @default(now())
+}
+
+enum StandardProductCategory {
+  Prato_Fixo              @map("Prato Fixo")
+  Pastelaria_Tradicional  @map("Pastelaria Tradicional")
+  Sobremesa_Destaque      @map("Sobremesa Destaque")
 }

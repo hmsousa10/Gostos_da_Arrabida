@@ -7,19 +7,36 @@ const { enviarConfirmacaoReserva } = require('../config/email');
  */
 async function index(req, res, next) {
   try {
-    // Produtos fixos em destaque para a secção de especialidades
-    const destaques = await prisma.standardProduct.findMany({
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const amanha = new Date(hoje);
+    amanha.setDate(amanha.getDate() + 1);
+
+    const pratosDoDia = await prisma.dailyMenu.findMany({
       where: {
         ativo: true,
-        destaque: true,
+        data_disponivel: {
+          gte: hoje,
+          lt: amanha,
+        },
       },
       take: 3,
-      orderBy: [{ createdAt: 'desc' }, { nome: 'asc' }],
+      orderBy: [{ createdAt: 'desc' }, { nome_prato: 'asc' }],
+    });
+
+    const sobremesasDestaque = await prisma.standardProduct.findMany({
+      where: {
+        ativo: true,
+        categoria: 'Sobremesa Destaque',
+      },
+      take: 3,
+      orderBy: [{ nome: 'asc' }],
     });
 
     res.render('public/index', {
       title: "Gostos d' Arrábida — Pastelaria & Restaurante",
-      destaques,
+      pratosDoDia,
+      sobremesasDestaque,
     });
   } catch (error) {
     next(error);
@@ -95,6 +112,38 @@ async function produtos(req, res, next) {
 }
 
 /**
+ * Carta fixa (GET /carta)
+ */
+async function carta(req, res, next) {
+  try {
+    const pratosFixos = await prisma.standardProduct.findMany({
+      where: {
+        ativo: true,
+        categoria: 'Prato Fixo',
+      },
+      take: 5,
+      orderBy: [{ nome: 'asc' }],
+    });
+
+    const pastelariaTradicional = await prisma.standardProduct.findMany({
+      where: {
+        ativo: true,
+        categoria: 'Pastelaria Tradicional',
+      },
+      orderBy: [{ nome: 'asc' }],
+    });
+
+    res.render('public/carta', {
+      title: 'Carta Fixa',
+      pratosFixos,
+      pastelariaTradicional,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
  * Formulário de reserva (GET)
  */
 async function reservarForm(req, res) {
@@ -152,4 +201,4 @@ async function reservarSubmit(req, res, next) {
   }
 }
 
-module.exports = { index, menu, produtos, reservarForm, reservarSubmit };
+module.exports = { index, menu, produtos, carta, reservarForm, reservarSubmit };
