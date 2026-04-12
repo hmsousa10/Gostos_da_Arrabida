@@ -6,6 +6,142 @@
     </div>
   </div>
 
+  <div class="bg-white rounded-xl shadow-sm p-5 border border-brand-100 mb-8">
+    <form action="/staff" method="GET" class="grid md:grid-cols-4 gap-4 items-end">
+      <div>
+        <label for="period" class="block text-sm font-semibold text-brand-800 mb-1">Período</label>
+        <select id="period" name="period" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+          <option value="today" <%= filtrosAtivos.period === 'today' ? 'selected' : '' %>>Hoje</option>
+          <option value="7d" <%= filtrosAtivos.period === '7d' ? 'selected' : '' %>>Próximos 7 dias</option>
+        </select>
+      </div>
+      <div>
+        <label for="status" class="block text-sm font-semibold text-brand-800 mb-1">Estado</label>
+        <select id="status" name="status" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+          <option value="all" <%= filtrosAtivos.status === 'all' ? 'selected' : '' %>>Todos</option>
+          <option value="pendente" <%= filtrosAtivos.status === 'pendente' ? 'selected' : '' %>>Pendentes</option>
+          <option value="confirmada" <%= filtrosAtivos.status === 'confirmada' ? 'selected' : '' %>>Confirmadas</option>
+          <option value="concluida" <%= filtrosAtivos.status === 'concluida' ? 'selected' : '' %>>Concluídas</option>
+          <option value="cancelada" <%= filtrosAtivos.status === 'cancelada' ? 'selected' : '' %>>Canceladas</option>
+        </select>
+      </div>
+      <div>
+        <label for="tipo" class="block text-sm font-semibold text-brand-800 mb-1">Tipo</label>
+        <select id="tipo" name="tipo" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+          <option value="all" <%= filtrosAtivos.tipo === 'all' ? 'selected' : '' %>>Todos</option>
+          <option value="mesa" <%= filtrosAtivos.tipo === 'mesa' ? 'selected' : '' %>>Mesa</option>
+          <option value="encomenda" <%= filtrosAtivos.tipo === 'encomenda' ? 'selected' : '' %>>Encomenda</option>
+        </select>
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="w-full bg-brand-700 text-white rounded-lg px-4 py-2 text-sm font-semibold hover:bg-brand-800 transition">
+          Aplicar filtros
+        </button>
+        <a href="/staff" class="w-full text-center bg-gray-100 text-gray-700 rounded-lg px-4 py-2 text-sm font-semibold hover:bg-gray-200 transition">
+          Limpar
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="mb-8">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-xl font-bold text-brand-800">📊 Métricas operacionais</h2>
+      <p class="text-sm text-gray-500"><%= periodo.label %> · <%= periodo.inicio %> → <%= periodo.fim %></p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-xl shadow-sm p-4 border border-brand-100">
+        <p class="text-xs uppercase text-gray-500">Reservas</p>
+        <p class="text-2xl font-bold text-brand-800"><%= metricas.totalReservas %></p>
+      </div>
+      <div class="bg-yellow-50 rounded-xl shadow-sm p-4 border border-yellow-100">
+        <p class="text-xs uppercase text-yellow-700">Pendentes</p>
+        <p class="text-2xl font-bold text-yellow-800"><%= metricas.pendente %></p>
+      </div>
+      <div class="bg-blue-50 rounded-xl shadow-sm p-4 border border-blue-100">
+        <p class="text-xs uppercase text-blue-700">Confirmadas</p>
+        <p class="text-2xl font-bold text-blue-800"><%= metricas.confirmada %></p>
+      </div>
+      <div class="bg-green-50 rounded-xl shadow-sm p-4 border border-green-100">
+        <p class="text-xs uppercase text-green-700">Concluídas</p>
+        <p class="text-2xl font-bold text-green-800"><%= metricas.concluida %></p>
+      </div>
+      <div class="bg-red-50 rounded-xl shadow-sm p-4 border border-red-100">
+        <p class="text-xs uppercase text-red-700">Canceladas</p>
+        <p class="text-2xl font-bold text-red-800"><%= metricas.cancelada %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-sm p-5 border border-brand-100">
+      <h3 class="font-bold text-brand-800 mb-4">Estado das reservas</h3>
+      <div class="space-y-3">
+        <% graficos.status.forEach(function(item) { %>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span><%= item.label %></span>
+              <strong><%= item.valor %></strong>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-2.5">
+              <div class="h-2.5 rounded-full <%= item.barClass %>" style="width: <%= item.max ? (item.valor / item.max) * 100 : 0 %>%"></div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm p-5 border border-brand-100">
+      <h3 class="font-bold text-brand-800 mb-4">Mesa vs Encomenda</h3>
+      <div class="space-y-3">
+        <% graficos.tipos.forEach(function(item) { %>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span><%= item.label %></span>
+              <strong><%= item.valor %></strong>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-2.5">
+              <div class="h-2.5 rounded-full <%= item.barClass %>" style="width: <%= item.max ? (item.valor / item.max) * 100 : 0 %>%"></div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm p-5 border border-brand-100">
+      <h3 class="font-bold text-brand-800 mb-4">Picos por hora</h3>
+      <% if (graficos.horas.length > 0) { %>
+        <div class="space-y-3 max-h-56 overflow-y-auto pr-1">
+          <% graficos.horas.forEach(function(item) { %>
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span><%= item.hora %></span>
+                <strong><%= item.valor %></strong>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2.5">
+                <div class="h-2.5 rounded-full bg-brand-500" style="width: <%= item.max ? (item.valor / item.max) * 100 : 0 %>%"></div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <p class="text-sm text-gray-400">Sem reservas no período para construir o gráfico.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm p-5 border border-brand-100 mb-8">
+    <h3 class="font-bold text-brand-800 mb-4">🚨 Alertas operacionais</h3>
+    <div class="grid md:grid-cols-2 gap-3">
+      <% alertas.forEach(function(alerta) { %>
+        <div class="rounded-lg p-3 border <%= alerta.classe %>">
+          <p class="font-semibold text-sm"><%= alerta.titulo %></p>
+          <p class="text-sm mt-1"><%= alerta.descricao %></p>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+
   <% const secoes = [
     { key: 'pendente', label: 'Pendentes', cor: 'yellow', emoji: '⏳' },
     { key: 'confirmada', label: 'Confirmadas', cor: 'blue', emoji: '✅' },
@@ -14,6 +150,7 @@
   ]; %>
 
   <div class="space-y-8">
+    <h2 class="text-xl font-bold text-brand-800">📝 Lista de ação</h2>
     <% secoes.forEach(function(secao) { %>
       <div>
         <h2 class="text-xl font-bold text-<%= secao.cor %>-700 mb-4">
