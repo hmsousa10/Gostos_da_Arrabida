@@ -70,10 +70,10 @@
 
         <% if (pratosHome.length > 3) { %>
           <div class="flex items-center justify-center gap-3">
-            <button type="button" data-pratos-prev class="px-4 py-2 rounded-lg border border-brand-300 text-brand-700 hover:bg-white transition">
+            <button type="button" data-pratos-prev class="px-4 py-2 rounded-lg border border-brand-300 text-brand-700 hover:bg-white transition disabled:opacity-50 disabled:cursor-not-allowed">
               ← Anterior
             </button>
-            <button type="button" data-pratos-next class="px-4 py-2 rounded-lg bg-brand-700 text-white hover:bg-brand-800 transition">
+            <button type="button" data-pratos-next class="px-4 py-2 rounded-lg bg-brand-700 text-white hover:bg-brand-800 transition disabled:opacity-50 disabled:cursor-not-allowed">
               Seguinte →
             </button>
           </div>

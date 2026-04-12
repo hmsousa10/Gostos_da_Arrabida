@@ -40,8 +40,14 @@ document.addEventListener('DOMContentLoaded', function () {
         card.classList.toggle('hidden', index < inicio || index >= fim);
       });
 
-      if (prevButton) prevButton.disabled = paginaAtual === 0;
-      if (nextButton) nextButton.disabled = paginaAtual >= totalPaginas - 1;
+      if (prevButton) {
+        prevButton.disabled = paginaAtual === 0;
+        prevButton.setAttribute('aria-disabled', String(prevButton.disabled));
+      }
+      if (nextButton) {
+        nextButton.disabled = paginaAtual >= totalPaginas - 1;
+        nextButton.setAttribute('aria-disabled', String(nextButton.disabled));
+      }
     };
 
     if (prevButton && nextButton && totalPaginas > 1) {
