@@ -12,30 +12,51 @@ async function index(req, res, next) {
     const amanha = new Date(hoje);
     amanha.setDate(amanha.getDate() + 1);
 
-    const pratosDoDia = await prisma.dailyMenu.findMany({
-      where: {
-        ativo: true,
-        data_disponivel: {
-          gte: hoje,
-          lt: amanha,
+    const [pratosDoDia, pratosFixos, sobremesasDestaque] = await Promise.all([
+      prisma.dailyMenu.findMany({
+        where: {
+          ativo: true,
+          data_disponivel: {
+            gte: hoje,
+            lt: amanha,
+          },
         },
-      },
-      take: 3,
-      orderBy: [{ createdAt: 'desc' }, { nome_prato: 'asc' }],
-    });
+        take: 9,
+        orderBy: [{ createdAt: 'desc' }, { nome_prato: 'asc' }],
+      }),
+      prisma.standardProduct.findMany({
+        where: {
+          ativo: true,
+          categoria: 'PratoFixo',
+        },
+        take: 9,
+        orderBy: [{ destaque: 'desc' }, { nome: 'asc' }],
+      }),
+      prisma.standardProduct.findMany({
+        where: {
+          ativo: true,
+          categoria: 'SobremesaDestaque',
+        },
+        take: 3,
+        orderBy: [{ nome: 'asc' }],
+      }),
+    ]);
 
-    const sobremesasDestaque = await prisma.standardProduct.findMany({
-      where: {
-        ativo: true,
-        categoria: 'SobremesaDestaque',
-      },
-      take: 3,
-      orderBy: [{ nome: 'asc' }],
-    });
+    const usarPratosFixos = pratosFixos.length > 0;
+    const pratosHome = usarPratosFixos
+      ? pratosFixos.map((item) => ({
+        nome_prato: item.nome,
+        descricao: item.descricao,
+        preco: item.preco,
+        imagem_url: item.imagem_url,
+        categoria: 'Prato Fixo',
+      }))
+      : pratosDoDia;
 
     res.render('public/index', {
       title: "Gostos d' Arrábida — Pastelaria & Restaurante",
-      pratosDoDia,
+      pratosHome,
+      pratosHomeOrigem: usarPratosFixos ? '/carta' : '/menu',
       sobremesasDestaque,
     });
   } catch (error) {

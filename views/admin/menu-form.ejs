@@ -40,6 +40,17 @@
     </div>
 
     <div class="grid grid-cols-2 gap-4">
+      <% if (!prato) { %>
+        <div class="col-span-2">
+          <label for="tipo_prato" class="block text-sm font-semibold text-brand-700 mb-1">Tipo de Prato *</label>
+          <% const tipoAtual = formData.tipo_prato || 'dia'; %>
+          <select id="tipo_prato" name="tipo_prato"
+            class="w-full border border-brand-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+            <option value="dia" <%= tipoAtual === 'dia' ? 'selected' : '' %>>Prato do Dia</option>
+            <option value="sempre" <%= tipoAtual === 'sempre' ? 'selected' : '' %>>Prato Sempre Disponível</option>
+          </select>
+        </div>
+      <% } %>
       <div>
         <label for="categoria" class="block text-sm font-semibold text-brand-700 mb-1">Categoria *</label>
         <select id="categoria" name="categoria" required
@@ -59,7 +70,7 @@
       </div>
     </div>
 
-    <div>
+    <div id="data-disponivel-wrapper">
       <label for="data_disponivel" class="block text-sm font-semibold text-brand-700 mb-1">Data Disponível *</label>
       <input type="date" id="data_disponivel" name="data_disponivel" required
         value="<%= formData.data_disponivel || (prato ? new Date(prato.data_disponivel).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]) %>"
@@ -89,3 +100,26 @@
     </div>
   </form>
 </section>
+
+<% if (!prato) { %>
+  <script>
+    (function () {
+      const tipoPrato = document.getElementById('tipo_prato');
+      const dataWrapper = document.getElementById('data-disponivel-wrapper');
+      const dataInput = document.getElementById('data_disponivel');
+      if (!tipoPrato || !dataWrapper || !dataInput) return;
+
+      function atualizarEstadoData() {
+        const isSempre = tipoPrato.value === 'sempre';
+        dataWrapper.classList.toggle('hidden', isSempre);
+        dataInput.required = !isSempre;
+        if (isSempre) {
+          dataInput.value = '';
+        }
+      }
+
+      tipoPrato.addEventListener('change', atualizarEstadoData);
+      atualizarEstadoData();
+    })();
+  </script>
+<% } %>

@@ -21,10 +21,17 @@ router.post(
   '/menu',
   upload.single('imagem'),
   [
+    body('tipo_prato').optional().isIn(['dia', 'sempre']).withMessage('Tipo de prato inválido.'),
     body('nome_prato').trim().notEmpty().withMessage('O nome do prato é obrigatório.').escape(),
     body('descricao').trim().notEmpty().withMessage('A descrição é obrigatória.').escape(),
     body('categoria').trim().notEmpty().withMessage('A categoria é obrigatória.').escape(),
-    body('data_disponivel').notEmpty().withMessage('A data é obrigatória.'),
+    body('data_disponivel').custom((value, { req }) => {
+      if (req.body.tipo_prato === 'sempre') return true;
+      if (!value) {
+        throw new Error('A data é obrigatória.');
+      }
+      return true;
+    }),
     body('preco').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Preço inválido.'),
   ],
   adminController.criarPrato,

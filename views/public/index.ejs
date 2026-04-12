@@ -34,18 +34,22 @@
   </div>
 </section>
 
-<!-- Secção 'Pratos do Dia' -->
+<!-- Secção 'Pratos em Destaque' -->
 <section class="bg-brand-100 py-14">
   <div class="max-w-7xl mx-auto px-4">
     <div class="text-center mb-10">
-      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Pratos do Dia</h2>
+      <h2 class="text-3xl font-bold text-brand-700" style="font-family: 'Playfair Display', serif;">Pratos em Destaque</h2>
       <div class="w-24 h-1 bg-brand-400 mx-auto mt-3"></div>
     </div>
 
-    <% if (pratosDoDia && pratosDoDia.length > 0) { %>
-      <div class="grid md:grid-cols-3 gap-6">
-        <% pratosDoDia.forEach(function(prato) { %>
-          <article class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
+    <% if (pratosHome && pratosHome.length > 0) { %>
+      <div data-pratos-slider class="space-y-6">
+        <div class="grid md:grid-cols-3 gap-6">
+          <% pratosHome.forEach(function(prato, index) { %>
+          <article
+            class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition <%= index >= 3 ? 'hidden' : '' %>"
+            data-prato-slide
+          >
             <% if (prato.imagem_url) { %>
               <img src="<%= prato.imagem_url %>" alt="<%= prato.nome_prato %>" class="w-full h-44 object-cover">
             <% } else { %>
@@ -61,10 +65,31 @@
               <% } %>
             </div>
           </article>
-        <% }); %>
+          <% }); %>
+        </div>
+
+        <% if (pratosHome.length > 3) { %>
+          <div class="flex items-center justify-center gap-3">
+            <button type="button" data-pratos-prev class="px-4 py-2 rounded-lg border border-brand-300 text-brand-700 hover:bg-white transition disabled:opacity-50 disabled:cursor-not-allowed">
+              ← Anterior
+            </button>
+            <button type="button" data-pratos-next class="px-4 py-2 rounded-lg bg-brand-700 text-white hover:bg-brand-800 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              Seguinte →
+            </button>
+          </div>
+        <% } %>
+
+        <div class="text-center">
+          <a
+            href="<%= pratosHomeOrigem || '/menu' %>"
+            class="inline-block bg-white text-brand-700 px-6 py-3 rounded-lg border border-brand-300 hover:bg-brand-50 transition"
+          >
+            Ver Todos os Pratos
+          </a>
+        </div>
       </div>
     <% } else { %>
-      <p class="text-center text-gray-500 text-lg">Hoje ainda não existem pratos ativos no menu do dia.</p>
+      <p class="text-center text-gray-500 text-lg">Ainda não existem pratos disponíveis para mostrar.</p>
     <% } %>
   </div>
 </section>
