@@ -4,49 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= typeof title !== 'undefined' ? title : "Gostos d' Arrábida" %></title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#FFF8F0',
-              100: '#FFF3E0',
-              200: '#FFE0B2',
-              300: '#FFCC80',
-              400: '#E8A040',
-              500: '#D4A574',
-              600: '#A0522D',
-              700: '#8B4513',
-              800: '#6B3410',
-              900: '#4A2508',
-            }
-          },
-          fontFamily: {
-            serif: ['Georgia', 'Cambria', 'serif'],
-          }
-        }
-      }
-    }
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW0YC4lqcySEzOPA++7G2L4lK3x04h0f6J+YJxM4F9a4A==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="/css/custom.css">
 </head>
-<body class="bg-brand-50 font-sans text-gray-800 min-h-screen flex flex-col">
+<body class="site-shell">
   <%- include('nav') %>
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <% if (typeof flash !== 'undefined' && flash) { %>
-    <div class="max-w-4xl mx-auto mt-4 px-4">
-      <div class="p-4 rounded-lg <%= flash.type === 'success' ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300' %>">
+    <div class="flash-wrapper container">
+      <div class="flash-message <%= flash.type === 'success' ? 'flash-success' : 'flash-error' %>" role="status" aria-live="polite">
         <%= flash.message %>
       </div>
     </div>
   <% } %>
 
-  <main class="flex-grow">
+  <main class="site-main">
     <%- body %>
   </main>
 
