@@ -229,4 +229,4 @@ Verifique que a pasta `public/images/uploads/` existe e tem permissões de escri
 
 ## 📄 Licença
 
-ISC
+O código é distribuído sob a [licença ISC](LICENSE).
