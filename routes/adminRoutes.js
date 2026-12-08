@@ -4,6 +4,7 @@ const { body } = require('express-validator');
 const adminController = require('../controllers/adminController');
 const { isAdmin } = require('../middlewares/authMiddleware');
 const upload = require('../middlewares/uploadMiddleware');
+const { sendMenuQr } = require('../lib/menu');
 const CATEGORIAS_MENU_DIA = ['Sopa', 'Prato Principal', 'Bebida', 'Entrada', 'Pão', 'Outro'];
 
 // Todas as rotas de admin requerem autenticação de admin
@@ -13,7 +14,7 @@ router.use(isAdmin);
 router.get('/', adminController.dashboard);
 
 // QR Code
-router.get('/qrcode', adminController.gerarQRCode);
+router.get('/qrcode', sendMenuQr);
 
 // --- Ementa ---
 router.get('/menu', adminController.listarMenu);

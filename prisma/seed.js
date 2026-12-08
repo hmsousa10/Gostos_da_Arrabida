@@ -5,6 +5,7 @@
  */
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcrypt');
+const { menuDate } = require('../lib/menu');
 
 const prisma = new PrismaClient();
 
@@ -31,8 +32,7 @@ async function main() {
   }
 
   // Criar dados de exemplo para a ementa
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
+  const hoje = menuDate();
 
   const menuExistente = await prisma.dailyMenu.count({
     where: { data_disponivel: hoje },

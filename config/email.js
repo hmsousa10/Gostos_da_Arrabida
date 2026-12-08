@@ -4,13 +4,19 @@ let transporter;
 
 /**
  * Inicializa o transportador de email.
- * Em desenvolvimento, usa Ethereal (conta de teste).
+ * A demonstração usa Mailpit. O desenvolvimento manual usa Ethereal.
  * Em produção, usa as credenciais SMTP definidas nas variáveis de ambiente.
  */
 async function getTransporter() {
   if (transporter) return transporter;
 
-  if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
+  if (process.env.DEMO_MODE === 'true') {
+    transporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST || 'mailpit',
+      port: Number(process.env.EMAIL_PORT || 1025),
+      secure: false,
+    });
+  } else if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
     // Criar conta de teste Ethereal
     try {
       const testAccount = await nodemailer.createTestAccount();
@@ -58,6 +64,7 @@ async function getTransporter() {
 async function enviarConfirmacaoReserva(reserva) {
   const transport = await getTransporter();
   const fromAddress = process.env.EMAIL_FROM || "Gostos d'Arrábida <noreply@gostos-arrabida.pt>";
+  const demoMode = process.env.DEMO_MODE === 'true';
 
   const tipoTexto = reserva.tipo === 'mesa' ? 'Reserva de Mesa' : 'Encomenda';
   const dataFormatada = new Date(reserva.data_hora).toLocaleString('pt-PT', {
@@ -96,14 +103,16 @@ async function enviarConfirmacaoReserva(reserva) {
           </tr>` : ''}
         </table>
         <div style="background-color: #FFF3E0; padding: 15px; border-radius: 5px; border-left: 4px solid #E8A040;">
-          <p style="margin: 0; color: #8B4513;">⏰ <strong>Confirmaremos a sua reserva dentro de 2 horas.</strong></p>
+          <p style="margin: 0; color: #8B4513;"><strong>${demoMode
+            ? 'Esta reserva é fictícia e foi criada para testar a aplicação.'
+            : '⏰ Confirmaremos a sua reserva dentro de 2 horas.'}</strong></p>
         </div>
         <hr style="border: none; border-top: 1px solid #D4A574; margin: 20px 0;">
-        <p style="color: #666; font-size: 14px;">
+        ${demoMode ? '' : `<p style="color: #666; font-size: 14px;">
           📍 Rua Fábrica da Lã 216 218, 4400-706 Vila Nova de Gaia<br>
           📞 +351 22 403 6301<br>
           ⭐ 4.5 estrelas no Google (460+ avaliações)
-        </p>
+        </p>`}
       </div>
       <div style="background-color: #8B4513; padding: 15px; text-align: center;">
         <p style="color: #D4A574; margin: 0; font-size: 12px;">© Gostos d' Arrábida — Todos os direitos reservados</p>
@@ -114,7 +123,7 @@ async function enviarConfirmacaoReserva(reserva) {
   const info = await transport.sendMail({
     from: fromAddress,
     to: reserva.email_cliente,
-    subject: "Confirmação de Reserva — Gostos d' Arrábida",
+    subject: demoMode ? 'Confirmação de reserva de teste' : "Confirmação de Reserva — Gostos d' Arrábida",
     html: htmlContent,
   });
 

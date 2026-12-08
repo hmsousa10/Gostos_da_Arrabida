@@ -12,8 +12,10 @@ const publicRoutes = require('./routes/publicRoutes');
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const staffRoutes = require('./routes/staffRoutes');
+const { menuUrl, sendMenuQr } = require('./lib/menu');
 
 const app = express();
+app.locals.demoMode = process.env.DEMO_MODE === 'true';
 
 // Segurança - Helmet com configuração para permitir Tailwind CDN e inline styles
 app.use(helmet({
@@ -102,6 +104,18 @@ app.use(expressLayouts);
 app.set('layout', 'partials/layout');
 
 // Rotas
+if (app.locals.demoMode) {
+  app.get('/demo', (_req, res) => {
+    const qrUrl = menuUrl();
+    res.render('public/demo', {
+      title: 'Demonstração | Gostos da Arrábida',
+      menuUrl: qrUrl,
+      localQr: ['localhost', '127.0.0.1', '[::1]'].includes(new URL(qrUrl).hostname),
+      mailUrl: process.env.DEMO_MAIL_URL || 'http://localhost:8026',
+    });
+  });
+  app.get('/demo/qrcode', sendMenuQr);
+}
 app.use('/', publicRoutes);
 app.use('/auth', authRoutes);
 app.use('/admin', adminRoutes);

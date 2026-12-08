@@ -1,6 +1,7 @@
 const prisma = require('../config/database');
 const { validationResult } = require('express-validator');
 const { enviarConfirmacaoReserva } = require('../config/email');
+const { menuDate } = require('../lib/menu');
 const path = require('path');
 const MAX_HOMEPAGE_MENU_ITEMS = 6;
 
@@ -9,11 +10,6 @@ const MAX_HOMEPAGE_MENU_ITEMS = 6;
  */
 async function index(req, res, next) {
   try {
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    const amanha = new Date(hoje);
-    amanha.setDate(amanha.getDate() + 1);
-
     const [pratosDoDia, pratosFixos, sobremesasDestaque, confeitariaHome] = await Promise.all([
       prisma.dailyMenu.findMany({
         where: {
@@ -21,10 +17,7 @@ async function index(req, res, next) {
           categoria: {
             not: 'Sobremesa',
           },
-          data_disponivel: {
-            gte: hoje,
-            lt: amanha,
-          },
+          data_disponivel: menuDate(),
         },
         take: 9,
         orderBy: [{ createdAt: 'desc' }, { nome_prato: 'asc' }],
@@ -87,9 +80,6 @@ async function index(req, res, next) {
 async function menu(req, res, next) {
   try {
     const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    const amanha = new Date(hoje);
-    amanha.setDate(amanha.getDate() + 1);
 
     const items = await prisma.dailyMenu.findMany({
       where: {
@@ -97,10 +87,7 @@ async function menu(req, res, next) {
         categoria: {
           not: 'Sobremesa',
         },
-        data_disponivel: {
-          gte: hoje,
-          lt: amanha,
-        },
+        data_disponivel: menuDate(hoje),
       },
       orderBy: [{ categoria: 'asc' }, { nome_prato: 'asc' }],
     });
@@ -188,10 +175,23 @@ async function carta(req, res, next) {
  * Formulário de reserva (GET)
  */
 async function reservarForm(req, res) {
+  let formData = {};
+  if (req.app.locals.demoMode && req.query.exemplo === '1') {
+    const amanha = new Date();
+    amanha.setDate(amanha.getDate() + 1);
+    formData = {
+      nome: 'Visitante Exemplo',
+      email: 'visitante@example.test',
+      tipo: 'mesa',
+      data_hora: `${menuDate(amanha).toISOString().slice(0, 10)}T12:30`,
+      numero_pessoas: 2,
+      detalhes: 'Reserva fictícia para testar a demonstração.',
+    };
+  }
   res.render('public/reservar', {
     title: 'Fazer Reserva',
     errors: [],
-    formData: {},
+    formData,
   });
 }
 
@@ -226,15 +226,19 @@ async function reservarSubmit(req, res, next) {
     });
 
     // Enviar email de confirmação (não bloquear se falhar)
+    let demoEmailStatus = 'Consulte o email na caixa local da demonstração.';
     try {
       await enviarConfirmacaoReserva(reserva);
     } catch (emailError) {
       console.error('Erro ao enviar email de confirmação:', emailError.message);
+      demoEmailStatus = 'O envio da confirmação para a caixa local falhou.';
     }
 
     req.session.flash = {
       type: 'success',
-      message: 'Reserva efetuada com sucesso! Receberá um email de confirmação em breve.',
+      message: req.app.locals.demoMode
+        ? `Reserva de teste registada. ${demoEmailStatus}`
+        : 'Reserva efetuada com sucesso! Receberá um email de confirmação em breve.',
     };
     return res.redirect('/reservar');
   } catch (error) {

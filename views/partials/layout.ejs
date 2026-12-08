@@ -11,6 +11,12 @@
 </head>
 <body class="site-shell">
   <%- include('nav') %>
+  <% if (demoMode) { %>
+    <aside class="demo-banner">
+      <a href="/demo">Modo de demonstração</a>
+      <span>Use apenas dados fictícios.</span>
+    </aside>
+  <% } %>
   <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <% if (typeof flash !== 'undefined' && flash) { %>
@@ -25,7 +31,9 @@
     <%- body %>
   </main>
 
-  <%- include('footer') %>
+  <% if (!demoMode) { %>
+    <%- include('footer') %>
+  <% } %>
   <script src="/js/main.js"></script>
 </body>
 </html>

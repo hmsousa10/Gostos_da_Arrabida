@@ -66,6 +66,10 @@
       </div>
     </form>
 
-    <p class="notice">Confirmaremos a sua reserva dentro de 2 horas. Para questões urgentes, ligue para +351 22 403 6301.</p>
+    <% if (demoMode) { %>
+      <p class="notice">O pedido e o email de confirmação ficam no ambiente de demonstração.</p>
+    <% } else { %>
+      <p class="notice">Confirmaremos a sua reserva dentro de 2 horas. Para questões urgentes, ligue para +351 22 403 6301.</p>
+    <% } %>
   </div>
 </section>

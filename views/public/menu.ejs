@@ -52,7 +52,11 @@
     <% } %>
 
     <div class="section-header" style="margin-top:2rem;">
-      <p class="section-subtitle">📍 Gostos d' Arrábida · Rua Fábrica da Lã 216 218, Vila Nova de Gaia · 📞 +351 22 403 6301</p>
+      <% if (demoMode) { %>
+        <a class="cta-button" href="/reservar?exemplo=1">Fazer reserva de teste</a>
+      <% } else { %>
+        <p class="section-subtitle">📍 Gostos d' Arrábida · Rua Fábrica da Lã 216 218, Vila Nova de Gaia · 📞 +351 22 403 6301</p>
+      <% } %>
     </div>
   </div>
 </section>

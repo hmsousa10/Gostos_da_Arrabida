@@ -179,6 +179,13 @@ describe('Rotas Públicas', () => {
       expect(res.status).toBe(200);
       expect(res.text).toContain('Fazer Reserva');
     });
+
+    it('mantém a demonstração e o preenchimento fictício fora do site normal', async () => {
+      await request(app).get('/demo').expect(404);
+      await request(app).get('/demo/qrcode').expect(404);
+      const res = await request(app).get('/reservar?exemplo=1').expect(200);
+      expect(res.text).not.toContain('visitante@example.test');
+    });
   });
 
   describe('GET /bolos', () => {

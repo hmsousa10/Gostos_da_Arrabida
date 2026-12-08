@@ -1,6 +1,6 @@
 const prisma = require('../config/database');
 const bcrypt = require('bcrypt');
-const QRCode = require('qrcode');
+const { menuDate, menuUrl } = require('../lib/menu');
 const { validationResult } = require('express-validator');
 const { enviarCredenciaisFuncionario } = require('../config/email');
 const crypto = require('crypto');
@@ -42,7 +42,7 @@ async function dashboard(req, res, next) {
       prisma.dailyMenu.count({
         where: {
           ativo: true,
-          data_disponivel: { gte: hoje, lt: amanha },
+          data_disponivel: menuDate(hoje),
         },
       }),
     ]);
@@ -52,29 +52,8 @@ async function dashboard(req, res, next) {
       totalReservasHoje,
       reservasPendentes,
       totalMenuHoje,
-      menuUrl: `${process.env.APP_URL || 'http://localhost:3000'}/menu`,
+      menuUrl: menuUrl(),
     });
-  } catch (error) {
-    next(error);
-  }
-}
-
-/**
- * Gerar QR Code para a página de menu
- */
-async function gerarQRCode(req, res, next) {
-  try {
-    const menuUrl = `${process.env.APP_URL || 'http://localhost:3000'}/menu`;
-    const qrImage = await QRCode.toBuffer(menuUrl, {
-      type: 'png',
-      width: 400,
-      margin: 2,
-      color: { dark: '#8B4513', light: '#FFF8F0' },
-    });
-
-    res.set('Content-Type', 'image/png');
-    res.set('Content-Disposition', 'inline; filename="qrcode-menu.png"');
-    res.send(qrImage);
   } catch (error) {
     next(error);
   }
@@ -643,7 +622,6 @@ async function eliminarUtilizador(req, res, next) {
 
 module.exports = {
   dashboard,
-  gerarQRCode,
   listarMenu,
   novoPratoForm,
   criarPrato,

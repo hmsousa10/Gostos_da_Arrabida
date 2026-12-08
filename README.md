@@ -2,6 +2,40 @@
 
 Aplicação web Full-Stack para gestão da pastelaria e restaurante **Gostos d' Arrábida**, localizada em Vila Nova de Gaia, Portugal.
 
+## Demonstração com Docker
+
+Com o Docker e o Docker Compose instalados, execute na raiz do repositório:
+
+```bash
+docker compose up --build -d --wait
+```
+
+Abra a [demonstração](http://localhost:3000/demo). O Compose prepara uma base MySQL de demonstração com uma ementa para os próximos sete dias, duas reservas de exemplo e contas fictícias. As confirmações ficam no [Mailpit local](http://localhost:8026).
+
+1. Abra a **Ementa por QR** e clique no código para ver a ementa no computador.
+2. Siga para **Fazer reserva de teste** e envie o formulário preenchido com dados fictícios.
+3. Veja a mensagem no [Mailpit](http://localhost:8026) e abra o [painel da equipa](http://localhost:3000/staff?period=7d). A reserva de teste está agendada para amanhã e aparece nos próximos sete dias.
+
+| Conta de demonstração | Email | Palavra-passe |
+| --- | --- | --- |
+| Equipa | `equipa@example.test` | `demo-arrabida` |
+| Administração | `admin@example.test` | `demo-arrabida` |
+
+O painel da equipa permite confirmar e concluir reservas. O [painel de administração](http://localhost:3000/admin) também permite gerir a ementa e gerar o QR.
+
+### Ler o QR com o telemóvel
+
+Ligue o telemóvel à mesma rede Wi-Fi que o computador. Acrescente estas opções ao ficheiro local `.env`, substituindo o endereço de exemplo pelo IPv4 do computador nessa rede:
+
+```env
+DEMO_BIND=0.0.0.0
+DEMO_QR_HOST=192.168.1.23
+```
+
+Execute `docker compose up -d --wait` e volte a abrir a página da demonstração. O QR passará a apontar para `http://192.168.1.23:3000/menu`. Use esta opção numa rede de confiança, pois as contas de demonstração têm credenciais públicas. A caixa Mailpit continua acessível apenas no computador.
+
+Se uma porta estiver ocupada, defina `DEMO_PORT` ou `DEMO_MAIL_PORT` no `.env`. Use `docker compose restart app` para repor as amostras em falta e renovar a ementa para os sete dias seguintes. Use `docker compose down` para parar, mantendo as reservas no volume MySQL. Para apagar os dados da demonstração e recomeçar do zero, use `docker compose down -v`.
+
 ## 📋 Contexto do Negócio
 
 O **Gostos d' Arrábida** é uma pastelaria e restaurante de referência local com as seguintes características:

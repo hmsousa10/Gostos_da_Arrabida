@@ -1,0 +1,37 @@
+<section class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <h1 class="section-title">Ementa e reservas</h1>
+      <p class="section-subtitle">Experimente o percurso de um cliente e acompanhe o pedido no painel da equipa.</p>
+    </div>
+
+    <div class="demo-grid">
+      <section class="info-card demo-card" aria-labelledby="demo-menu">
+        <h2 id="demo-menu">Ementa por QR</h2>
+        <% if (localQr) { %>
+          <p>Abra a ementa neste computador. Para ler o QR no telemóvel, configure o endereço do computador no Docker Compose.</p>
+        <% } else { %>
+          <p>Aponte a câmara para o código ou abra a ementa neste dispositivo.</p>
+        <% } %>
+        <a class="demo-qr" href="/menu">
+          <img src="/demo/qrcode" width="216" height="216" alt="Código QR para abrir a ementa do dia">
+        </a>
+        <p class="demo-qr-url"><%= menuUrl %></p>
+        <a class="cta-button" href="/menu">Abrir ementa</a>
+      </section>
+
+      <section class="info-card demo-card" aria-labelledby="demo-reservas">
+        <h2 id="demo-reservas">Testar uma reserva</h2>
+        <p>Abra o formulário preenchido com dados fictícios e envie o pedido. A confirmação fica na caixa local e a reserva aparece no painel da equipa.</p>
+        <div class="demo-actions">
+          <a class="cta-button" href="/reservar?exemplo=1">Fazer reserva de teste</a>
+          <a class="outline-button" href="<%= mailUrl %>" target="_blank" rel="noopener">Ver caixa local</a>
+        </div>
+
+        <h3>Acompanhar o pedido</h3>
+        <p>Entre como <code>equipa@example.test</code> com a palavra-passe <code>demo-arrabida</code>.</p>
+        <a class="outline-button" href="/staff?period=7d">Abrir painel da equipa</a>
+      </section>
+    </div>
+  </div>
+</section>
